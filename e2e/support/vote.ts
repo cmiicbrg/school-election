@@ -14,10 +14,12 @@ export interface Ballot {
   ranking: readonly string[]
 }
 
-export async function voteOnPhone(context: BrowserContext, key: string, ballots: readonly Ballot[]): Promise<void> {
+/** `atList`, if given, runs once the list of contests is shown, before the first ballot: for a picture of it. */
+export async function voteOnPhone(context: BrowserContext, key: string, ballots: readonly Ballot[], atList?: (page: Page) => Promise<void>): Promise<void> {
   const page = await context.newPage()
   await page.goto(at(`/v#${key}`))
   await expect(page.getByRole('list', { name: 'Wahlen' })).toBeVisible()
+  await atList?.(page)
   for (const ballot of ballots) await castOne(page, ballot)
   await expect(page.getByRole('heading', { name: 'Danke!' })).toBeVisible()
   await page.close()

@@ -68,6 +68,7 @@ test('die Zeugin meldet sich an, sieht die Wahl ohne Bedienelemente, und steht b
   await expect(wanda.getByRole('region', { name: 'Einrichten' }).getByRole('textbox')).toHaveCount(0)
   await expect(row(wanda, 'Wanda Zeugin')).toContainText('Wanda Zeugin (du)')
   await shot(wanda, '07-zeugin-sicht')
+  await picture(wanda, 'zeugin-sicht', [wanda.getByText(/Deine Rolle: Zeug:in/), wanda.getByRole('region', { name: 'Einrichten' })])
   await wanda.context().close()
 
   await anna.reload()
