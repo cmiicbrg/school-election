@@ -6,7 +6,7 @@ Diese Seite ist für die Klassen, die wählen, und für alle, die ihnen die Stim
 
 ## Die Stimmkarte
 
-Nach der Ausweiskontrolle ziehst du eine Stimmkarte aus dem Stapel deiner Klasse. Auf ihr stehen der Wahltermin, der Wahlgang, deine Klasse, ein QR-Code und ein Code aus 20 Zeichen. Dein Name steht nicht darauf, und niemand notiert, welche Karte du gezogen hast.
+Am Wahlort ziehst du eine Stimmkarte aus dem Stapel deiner Klasse. Auf ihr stehen der Wahltermin, der Wahlgang, deine Klasse, ein QR-Code und ein Code aus 20 Zeichen. Dein Name steht nicht darauf, und niemand notiert, welche Karte du gezogen hast.
 
 ## Den Code eingeben
 

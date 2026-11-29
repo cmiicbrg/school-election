@@ -1,6 +1,6 @@
 # Wahltag
 
-Am Wahltag öffnest du den 1. Wahlgang, die Wahlkommission gibt die Stimmkarten aus, und die Beteiligung zeigt, wie viele Stimmkarten verwendet sind. Sobald alle gewählt haben, beendest du den Wahlgang; die Stimmzettel werden versiegelt und ausgezählt.
+Am Wahltag öffnest du den 1. Wahlgang, die Wahlberechtigten ziehen ihre Stimmkarten, und die Beteiligung zeigt, wie viele Stimmkarten verwendet sind. Sobald alle gewählt haben, beendest du den Wahlgang; die Stimmzettel werden versiegelt und ausgezählt.
 
 Die Wahlleitung und Co-Admins führen durch den Wahltag. Eine kurze Übersicht für den Tag selbst öffnet der Knopf „Ablauf am Wahltag“ oben auf der Seite des Wahltermins, mit den häufigsten Zwischenfällen.
 
@@ -17,7 +17,7 @@ Die Wahlleitung und Co-Admins führen durch den Wahltag. Eine kurze Übersicht f
 
 ## Während der Stimmabgabe
 
-Die Wahlkommission gibt die Stimmkarten aus, eine je wahlberechtigte Person, nach der Ausweiskontrolle. Jede Person zieht ihre Karte selbst aus dem Stapel ihrer Klasse, scannt den QR-Code mit dem Handy oder tippt den Code ein und wählt. Wie das geht, beschreibt das Handbuch [Wählen](/waehlen/).
+Wer wahlberechtigt ist, wird vor Ort geprüft, nicht in der App: Sie kennt keine Namen. Jede wahlberechtigte Person zieht eine Stimmkarte selbst aus dem Stapel ihrer Klasse, scannt den QR-Code mit dem Handy oder tippt den Code ein und wählt. Wie das geht, beschreibt das Handbuch [Wählen](/waehlen/).
 
 ![Der Schritt Wahltag während des 1. Wahlgangs: 4 von 25 Stimmkarten verwendet, je Wahl ein Balken](/bilder/beteiligung.png)
 
