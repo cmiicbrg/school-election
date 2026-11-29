@@ -106,8 +106,8 @@ test('vier Stimmkarten der 1A wählen am Handy; die Beteiligung steigt von selbs
   }
   await expect(run(anna).getByTestId('turnout')).toContainText('4 von 25 Stimmkarten des 1. Wahlgangs verwendet')
   const perContest = run(anna).getByRole('list', { name: 'Beteiligung je Wahl' })
-  await expect(perContest).toContainText(`${CLASS_1A}: 4 von 25`)
-  await expect(perContest).toContainText(`${SCHOOL}: 4 von 25`)
+  // In the termin's order of its Wahlen, by title.
+  await expect(perContest.getByRole('listitem')).toHaveText([`${CLASS_1A}: 4 von 25`, `${SCHOOL}: 4 von 25`])
   await shot(anna, '26-beteiligung')
 
   // The witness's page followed the opening by itself and shows the turnout, without a control.

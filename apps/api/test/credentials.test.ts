@@ -323,3 +323,26 @@ test('preparing waits for a structure change that has not committed yet, and see
   })
   assert.deepEqual(await preparing, { prepared: false, problems: [], staleBatches: [{ id: batch.batch.id, voterGroupId: g2b, keys: 2 }] })
 })
+
+test('the batches preparing would void come group after group, a group\'s bigger batch first, whatever their ids', DB, async (t) => {
+  const { anna, id, school, klasse, g1a, g2b, issue } = await prepared(t)
+  const base = `/api/elections/${id}`
+  const small2b = await issue(ANNA, g2b, 'regular', 2)
+  const big2b = await issue(ANNA, g2b, 'regular', 5)
+  const only1a = await issue(ANNA, g1a, 'regular', 3)
+  ok(await anna.request('POST', `${base}/unprepare`))
+  ok(await anna.request('PUT', `${base}/voter-groups/${g2b}/contests`, { contestIds: [school, klasse] }))
+  ok(await anna.request('PUT', `${base}/voter-groups/${g1a}/contests`, { contestIds: [school] }))
+  const refusal = ok<{ batches: { id: string, voterGroupId: string, keys: number }[] }>(await anna.request('POST', `${base}/prepare`), 409)
+  assert.deepEqual(refusal.batches, [
+    { id: only1a.batch.id, voterGroupId: g1a, keys: 3 },
+    { id: big2b.batch.id, voterGroupId: g2b, keys: 5 },
+    { id: small2b.batch.id, voterGroupId: g2b, keys: 2 },
+  ])
+})
+
+test('the turnout lists the contests in contest order, by title, whatever their ids', DB, async (t) => {
+  const { wanda, id, school, klasse } = await prepared(t)
+  const turnout = ok<{ contests: { contestId: string }[] }>(await wanda.request('GET', `/api/elections/${id}/rounds/regular/turnout`))
+  assert.deepEqual(turnout.contests.map((entry) => entry.contestId), [klasse, school])
+})

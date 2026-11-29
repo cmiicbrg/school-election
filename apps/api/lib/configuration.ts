@@ -83,8 +83,7 @@ export async function readConfiguration(db: Queryable, electionId: string): Prom
   const position = new Map(ordered.map((contest, index) => [contest.id, index]))
   return {
     contests: ordered.map((contest) => toContest(electionId, contest, candidates.rows.filter((row) => row.contest_id === contest.id))),
-    voterGroups: groups.rows
-      .toSorted((a, b) => compareLabels(a.name, b.name) || compareIds(a.id, b.id))
+    voterGroups: sortedGroups(groups.rows)
       .map((group) => ({
         id: group.id,
         name: group.name,
@@ -121,8 +120,14 @@ export async function readVoterGroup(db: Queryable, electionId: string, groupId:
   return { id: row.id, name: row.name, contestIds: sortedContests(contests.rows).map((contest) => contest.id) }
 }
 
-function sortedContests(rows: ContestRow[]): ContestRow[] {
+/** Contests in contest order, by title: every list of contests comes out so, the turnout's too. */
+export function sortedContests<T extends { id: string, title: string }>(rows: readonly T[]): T[] {
   return rows.toSorted((a, b) => compareLabels(a.title, b.title) || compareIds(a.id, b.id))
+}
+
+/** Voter groups in group order, by name: every list of groups comes out so, the stale batches' too. */
+export function sortedGroups<T extends { id: string, name: string }>(rows: readonly T[]): T[] {
+  return rows.toSorted((a, b) => compareLabels(a.name, b.name) || compareIds(a.id, b.id))
 }
 
 // Only for rows whose labels compare equal, which the duplicate checks
