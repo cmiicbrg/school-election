@@ -15,6 +15,8 @@ const base = {
   lineNewer: '',
   migrations: ['0001_baseline.sql', '0002_lead_transfer.sql'],
   previousMigrations: ['0001_baseline.sql', '0002_lead_transfer.sql'],
+  handbookUrl: 'https://cmiicbrg.github.io/school-election/',
+  newest: 'v1.2.0',
   repositoryUrl: 'https://github.com/cmiicbrg/school-election',
 }
 
@@ -54,6 +56,13 @@ test('a release older than the newest of its line says the line does not move ba
   assert.doesNotMatch(notes, /nightly/)
 })
 
+test('the handbook is republished from the newest release alone; an older one names the release it stays with', () => {
+  assert.match(releaseNotes(base), /## Handbook\n\n<https:\/\/cmiicbrg\.github\.io\/school-election\/> is republished from this release\.$/)
+  const patch = releaseNotes({ ...base, tag: 'v1.4.1', previous: 'v1.4.0', newest: 'v2.0.0' })
+  assert.match(patch, /<https:\/\/cmiicbrg\.github\.io\/school-election\/> stays with v2\.0\.0, the newest release\.$/)
+  assert.throws(() => parseArgs(replace('--newest=v1.2.0', '--newest=')), /--newest names the newest release tag/)
+})
+
 test('the first release names its migrations and has no previous one to compare with', () => {
   const notes = releaseNotes({ ...base, tag: 'v1.0.0', previous: '', migrations: ['0001_baseline.sql'], previousMigrations: [] })
   assert.match(notes, /The first release, with `0001_baseline\.sql`\./)
@@ -69,6 +78,8 @@ const argv = [
   '--line-newer=',
   '--migrations=0001_baseline.sql,0002_lead_transfer.sql',
   '--previous-migrations=0001_baseline.sql,0002_lead_transfer.sql',
+  '--handbook=https://cmiicbrg.github.io/school-election/',
+  '--newest=v1.2.0',
   '--repository=https://github.com/cmiicbrg/school-election',
 ]
 const replace = (from, to) => argv.map((arg) => (arg === from ? to : arg))

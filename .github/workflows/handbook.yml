@@ -1,0 +1,116 @@
+name: Handbook
+
+# The handbooks (handbook/), built and published to GitHub Pages from a
+# release: called by publish-image.yml once the release's images are out,
+# or run by hand on a release tag for a handbook-only republish. So they
+# describe what schools run, not main, and never a release whose images
+# did not come out. Only the newest release tag of the repository
+# publishes: a patch to an earlier line, or an older release published
+# late, leaves the handbook where it is, as the line tag stays (the
+# release notes say which release it describes). A dead link fails
+# the build, which then publishes nothing and leaves the previous handbook
+# online. Pull requests do not publish: CI's lint job builds the site, and
+# scripts/handbook.test.mjs, part of the tests, keeps the pages whole.
+
+'on':
+  workflow_call: {}
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the handbook
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # One publication at a time; a newer tag waits for the one before (on the jobs: a called workflow has no
+    # concurrency of its own at the top).
+    concurrency:
+      group: handbook-build
+      cancel-in-progress: false
+    outputs:
+      publish: ${{ steps.newest.outputs.publish }}
+    steps:
+      # Only a release tag, as the images: a run on a branch would publish
+      # an unreleased handbook.
+      - name: Verify release tag
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" != "tag" ] || ! printf '%s' "${GITHUB_REF_NAME}" | grep -Eqx 'v[0-9]+\.[0-9]+\.[0-9]+'; then
+            echo "Refusing to publish: expected a v<major>.<minor>.<patch> tag, got ${GITHUB_REF_TYPE} '${GITHUB_REF_NAME}'" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Every branch, for the check that the tag is on main below.
+          fetch-depth: 0
+
+      # The same check as the images' (publish-image.yml): a release is a
+      # commit of main, so a tag alone never publishes a handbook main
+      # never carried.
+      - name: Verify the tag is on main
+        run: |
+          set -euo pipefail
+          git rev-parse --verify --quiet origin/main >/dev/null || { echo "Refusing to publish: origin/main is not in the checkout" >&2; exit 1; }
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "Refusing to publish: ${GITHUB_REF_NAME} (${GITHUB_SHA}) is not a commit of main" >&2
+            exit 1
+          fi
+
+      # The release tags the remote has now, not the checkout's: a tag
+      # pushed since the checkout counts as much as the ones before.
+      - name: Decide whether the handbook moves
+        id: newest
+        run: |
+          set -euo pipefail
+          newest="$(git ls-remote --tags --refs origin 'refs/tags/v[0-9]*' | sed 's|.*refs/tags/||' | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1)"
+          if [ "$newest" = "${GITHUB_REF_NAME}" ]; then
+            echo "publish=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=no" >> "$GITHUB_OUTPUT"
+            echo "The handbook stays with ${newest}, the newest release; ${GITHUB_REF_NAME} does not move it back." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # No npm cache: a release builds from what the lock file names alone,
+      # never from a cache another run could have filled.
+      - if: steps.newest.outputs.publish == 'yes'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - if: steps.newest.outputs.publish == 'yes'
+        run: npm ci --ignore-scripts
+
+      - if: steps.newest.outputs.publish == 'yes'
+        run: node --throw-deprecation --test scripts/handbook.test.mjs
+
+      - if: steps.newest.outputs.publish == 'yes'
+        run: npm run handbook
+
+      - if: steps.newest.outputs.publish == 'yes'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: handbook/.vitepress/dist
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    if: needs.build.outputs.publish == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: handbook
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

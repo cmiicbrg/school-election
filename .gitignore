@@ -28,3 +28,7 @@ tmp/
 # look at every step without clicking through the app, kept local because
 # each run rewrites them all.
 docs/anleitung/bilder/full-size/
+
+# VitePress's cache and the built handbooks (npm run handbook).
+handbook/.vitepress/cache/
+handbook/.vitepress/dist/

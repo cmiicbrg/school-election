@@ -7,6 +7,8 @@ The deployment updates itself. Both images are built, tested and signed by this 
 - `school-election-postgres` runs `ghcr.io/cmiicbrg/school-election-postgres`, PostgreSQL with exactly the settings the app checks at startup baked in ([`postgres/Dockerfile`](postgres/Dockerfile)). It is reachable only from an internal network, which has no route off the host: no published port, data in a named volume.
 - `school-election` runs `ghcr.io/cmiicbrg/school-election`, read-only, without capabilities, listening on `127.0.0.1:3000` only. Before every start it runs the migrations with the same image. The image contains libvips, a shared library under the LGPL-3.0-or-later; its notice, source and license texts are in the image under `/app/third-party-notices` and in [`third-party-notices`](../third-party-notices/README.md).
 
+The handbooks for the people who run an election, the Wahlleitung and the witnesses, are at <https://cmiicbrg.github.io/school-election/>; this guide is for the operator alone.
+
 ## Entra ID app registration
 
 Teachers and witnesses sign in with their school Microsoft accounts. In the Microsoft Entra admin center, under App registrations:

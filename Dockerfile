@@ -20,6 +20,7 @@ COPY package.json package-lock.json ./
 COPY packages/election-core/package.json packages/election-core/
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
+COPY handbook/package.json handbook/
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --no-audit --no-fund --ignore-scripts
 
@@ -35,6 +36,7 @@ COPY package.json package-lock.json ./
 COPY packages/election-core/package.json packages/election-core/
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
+COPY handbook/package.json handbook/
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --omit=dev --no-audit --no-fund --ignore-scripts
 

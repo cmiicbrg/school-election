@@ -45,6 +45,10 @@ npm run verify -- wahl-<id>.json
 
 The verifier prints the file's SHA-256, to compare with the `export.generated` event in the audit log, and one line per check: every ballot validates for its contest; every snapshot's digest and result are recomputed from the ballots with the same counting code the server uses; the outcome of every contest follows from the results and the recorded lots, and so do the outcomes a final election declared; the audit chain verifies, and its events name the digests, the counts, the pairs, the lots and the finalization the file holds. It exits 0 when every check passed and 1 otherwise, naming what differs.
 
+## Handbooks
+
+The handbooks for the Wahlleitung, the witnesses and the classes that vote, in German, are at <https://cmiicbrg.github.io/school-election/>. They are a VitePress site in [`handbook/`](handbook/), published to GitHub Pages from the newest release tag, so they describe what schools run. `npm run handbook:dev` serves them locally, and `npm run handbook` builds them as a release does, which fails on a dead link.
+
 ## Deployment
 
 [deploy/README.md](deploy/README.md) is the operator guide: the Entra ID app registration, secret files, rootless podman units for PostgreSQL and the app that update themselves nightly and never during an election, the TLS proxy in front (on the host or elsewhere), reboots and backups. The units and examples live next to it.

@@ -49,6 +49,10 @@ jobs:
       # workflows' BuildKit) and typecheck.
       - run: npm run lint
 
+      # The handbooks' site, built as a release builds it (handbook.yml), so
+      # a dead link fails here and not first on a release tag.
+      - run: npm run handbook
+
   # Everything the Node pipeline cannot see: the Dockerfile, the deployment
   # example and the workflows themselves. Needs no toolchain, so it runs
   # alongside the rest.
