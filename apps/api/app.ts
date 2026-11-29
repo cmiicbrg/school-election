@@ -158,13 +158,15 @@ export async function buildApp(config: Config, options: AppOptions): Promise<Fas
   })
 
   if (webDist && webIndex !== undefined) {
-    // The app's start page, with and without the trailing slash; every
-    // other page path gets the same page from the not-found handler
-    // (plugins/hardening.ts). The static plugin serves the build's files
-    // alone: its own index handling would send the page as built, not
-    // told its base path.
+    // The app's start page, with and without the trailing slash, and the
+    // page's own file name; every other page path gets the same page from
+    // the not-found handler (plugins/hardening.ts). The static plugin
+    // serves the build's other files alone: its own index handling, or
+    // index.html as a file, would send the page as built, not told its
+    // base path and form of address.
     const page = (_request: FastifyRequest, reply: FastifyReply) => sendWebIndex(reply, webIndex)
     app.get(`${config.basePath}/`, page)
+    app.get(`${config.basePath}/index.html`, page)
     if (config.basePath !== '') app.get(config.basePath, page)
     await app.register(fastifyStatic, {
       root: webDist,
