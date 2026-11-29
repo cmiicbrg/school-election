@@ -8,7 +8,7 @@ import { apiGet } from '../support/api.ts'
 import { electionId, journey, remember } from '../support/journey.ts'
 import { ANNA, WANDA } from '../support/personas.ts'
 import { decodeQr } from '../support/qr.ts'
-import { shot } from '../support/screenshot.ts'
+import { picture, shot } from '../support/screenshot.ts'
 import { BASE_PATH } from '../support/base.ts'
 import { openAs } from '../support/sign-in.ts'
 
@@ -61,6 +61,8 @@ test('je Klasse ein Stapel, und für die 1A auch Stichwahl-Stimmkarten', async (
   await expect(classBox('1A').getByLabel('Anzahl Wählende')).toHaveValue('')
   remember({ batches: { '1A regular': regular1A, '2B regular': regular2B, '1A runoff': runoff1A } })
   await shot(page, '10-stimmkarten')
+  await picture(page, 'ueberblick', [page.getByText(/^Vorbereitet · Deine Rolle/), page.getByRole('link', { name: 'Ablauf am Wahltag' }), page.getByRole('navigation', { name: 'Schritte' }), sheets().getByText('Ein Dokument, jede Klasse auf eigenen Blättern.')])
+  await picture(page, 'stimmkarten', sheets())
 })
 
 test('ein zusätzlicher Stapel fragt zuerst und nennt, was die Klasse schon hat; danach zeigt sie ihre Summe', async () => {
@@ -144,6 +146,7 @@ test('die Druckseite: sechs Karten je Seite, und der QR-Code der ersten Karte is
   expect(stored).toHaveLength(25)
   expect(stored[0]).toBe(shownKey)
   await shot(printed, '11-druckseite')
+  await picture(printed, 'druckseite', [printed.getByRole('heading', { level: 1 }), printed.getByTestId('page').first()], { mask: [printed.getByTestId('qr'), printed.getByTestId('key')] })
 
   // Opening the page again shows the same codes: nothing is created.
   await printed.reload()
@@ -173,6 +176,7 @@ test('einen Stapel ersetzen: die alten Codes gelten nicht mehr, bleiben aber zum
   await expect(dialog.getByRole('heading', { name: 'Stapel ersetzen?' })).toBeFocused()
   await expect(dialog).toContainText('Die 25 bisherigen Stimmkarten für 1A (1. Wahlgang) werden ungültig.')
   await shot(page, '12-stapel-ersetzen')
+  await picture(page, 'stapel-ersetzen', dialog, { pad: 4 })
   await dialog.getByRole('button', { name: 'Ja, Stapel ersetzen' }).click()
   await expect(sheets().getByRole('status')).toContainText('Der Stapel wurde ersetzt: 25 neue Stimmkarten.')
   await expect(classBox('1A').getByTestId('batch-regular-void')).toContainText('ungültig')

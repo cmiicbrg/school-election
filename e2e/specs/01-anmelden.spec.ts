@@ -4,7 +4,7 @@
 import { expect, test } from '../support/test.ts'
 import { refused } from '../support/console.ts'
 import { ANNA } from '../support/personas.ts'
-import { shot } from '../support/screenshot.ts'
+import { picture, shot } from '../support/screenshot.ts'
 import { at, encodedPath, urlOf } from '../support/base.ts'
 import { openAs, signInAs, signOut } from '../support/sign-in.ts'
 
@@ -14,6 +14,7 @@ test('wer nicht angemeldet ist, landet auf der Anmeldeseite und kommt angemeldet
   await page.goto(at('/'))
   await expect(page).toHaveURL(new RegExp(`/anmelden\\?returnTo=${encodedPath('/')}$`))
   await shot(page, '01-anmeldung')
+  await picture(page, 'anmeldung', page.getByRole('main'), { pad: 0 })
   await signInAs(page, ANNA)
   await expect(page).toHaveURL(urlOf('/'))
   await expect(page.getByRole('heading', { name: 'Meine Wahltermine' })).toBeVisible()

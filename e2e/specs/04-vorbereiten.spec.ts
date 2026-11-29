@@ -8,7 +8,7 @@ import { BASE_PATH } from '../support/base.ts'
 import { refused } from '../support/console.ts'
 import { electionId } from '../support/journey.ts'
 import { ANNA } from '../support/personas.ts'
-import { shot } from '../support/screenshot.ts'
+import { picture, shot } from '../support/screenshot.ts'
 import { openAs } from '../support/sign-in.ts'
 
 test.describe.configure({ mode: 'serial' })
@@ -33,6 +33,7 @@ test('die Zusammenfassung zeigt, wer wo wählt, und weist auf die fehlende zweit
   await expect(prepare.getByRole('list', { name: 'Empfohlen' })).toContainText('Als Zeug:in hat sich erst eine Person angemeldet')
   await expect(prepare.getByRole('list', { name: 'Nötig zum Vorbereiten' })).not.toContainText('offen')
   await shot(page, '08-vorbereiten')
+  await picture(page, 'vorbereiten', page.getByRole('region', { name: 'Vorbereiten' }))
 })
 
 test('die Adresse der Stimmabgabe lässt sich kopieren; wo der Browser das nicht erlaubt, ist sie markiert', async () => {

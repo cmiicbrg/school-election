@@ -2,9 +2,9 @@
 // only CI's lint job and release tags do (.github/workflows/handbook.yml):
 // every page of handbook/.vitepress/pages.ts exists and no other page
 // does; every picture a page shows is one the journeys take (`picture` in
-// e2e/specs), and every picture they take is shown. `shot` is not one of
-// them: it writes the full-page screenshots of npm run e2e:screenshots,
-// which git ignores.
+// e2e/specs), and every picture they take is shown and committed, with no
+// other picture beside them. `shot` is not one of them: it writes the
+// full-page screenshots of npm run e2e:screenshots, which git ignores.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -15,6 +15,7 @@ import { HANDBOOKS } from '../handbook/.vitepress/pages.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const site = join(root, 'handbook')
+const committed = join(site, 'public', 'bilder')
 
 /** Every Markdown file under `dir`, as a path relative to the site; node_modules, public and .vitepress left out. */
 function pages(dir = site) {
@@ -52,6 +53,12 @@ test('a page shows only pictures a journey takes, and every one it takes is show
     }
   }
   assert.deepEqual([...names].filter((name) => !shown.has(name)).sort(), [], 'pictures the journeys take that no page shows')
+})
+
+test('every picture the journeys take is committed, and no other picture is', () => {
+  const files = [...taken()].map((name) => `${name}.png`).sort()
+  assert.ok(files.length > 0, 'the journeys take pictures')
+  assert.deepEqual(existsSync(committed) ? readdirSync(committed).sort() : [], files, 'handbook/public/bilder: run npm run handbook:shots')
 })
 
 test('every handbook has a start page, which the navigation opens', () => {

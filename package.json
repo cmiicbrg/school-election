@@ -31,7 +31,8 @@
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",
     "e2e:install": "playwright install chromium",
-    "e2e:screenshots": "SCREENSHOT_DIR=docs/anleitung/bilder/full-size playwright test"
+    "e2e:screenshots": "SCREENSHOT_DIR=docs/anleitung/bilder/full-size playwright test",
+    "handbook:shots": "rm -rf handbook/public/bilder && HANDBOOK_SHOTS=1 playwright test"
   },
   "engines": {
     "node": ">=26"

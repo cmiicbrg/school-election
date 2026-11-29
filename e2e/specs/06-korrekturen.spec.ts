@@ -8,7 +8,7 @@ import { assignContest } from '../support/classes.ts'
 import { refused } from '../support/console.ts'
 import { electionId } from '../support/journey.ts'
 import { ANNA } from '../support/personas.ts'
-import { shot } from '../support/screenshot.ts'
+import { picture, shot } from '../support/screenshot.ts'
 import { openAs } from '../support/sign-in.ts'
 
 test.describe.configure({ mode: 'serial' })
@@ -29,6 +29,7 @@ test('die 2B wählt nun auch die Klassensprecher:in: ihre Stimmkarten passen nic
   await page.getByRole('button', { name: 'Zurück zum Entwurf' }).click()
   await expect(page.getByText(/^Entwurf · Deine Rolle/)).toBeVisible()
   await assignContest(page, '2B', 'Klassensprecher/in 1A')
+  await picture(page, 'klassen', page.getByRole('region', { name: 'Einrichten' }).locator('.part').filter({ has: page.getByRole('heading', { level: 3, name: 'Klassen und Gruppen' }) }))
 
   // Preparing is refused until the voiding is confirmed: that refusal is the dialog.
   await refused(page, 409, () => page.getByRole('button', { name: 'Vorbereiten', exact: true }).click())
@@ -38,6 +39,7 @@ test('die 2B wählt nun auch die Klassensprecher:in: ihre Stimmkarten passen nic
   await expect(dialog).toContainText('2B: 5 Stimmkarten')
   await expect(page.getByText(/^Entwurf · Deine Rolle/)).toBeVisible()
   await shot(page, '13-stimmkarten-werden-ungueltig')
+  await picture(page, 'stimmkarten-werden-ungueltig', dialog)
   await dialog.getByRole('button', { name: 'Abbrechen' }).click()
   await expect(dialog).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Vorbereiten', exact: true })).toBeFocused()
