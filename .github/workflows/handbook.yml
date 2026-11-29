@@ -112,5 +112,18 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Asked again here, inside the publication's concurrency group: a
+      # re-run of this job alone reuses the build's decision, made before a
+      # newer release may have published its handbook. Without a checkout,
+      # from the repository's public address.
+      - name: Verify the tag is still the newest release
+        run: |
+          set -euo pipefail
+          newest="$(git ls-remote --tags --refs "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" 'refs/tags/v[0-9]*' | sed 's|.*refs/tags/||' | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1)"
+          if [ "$newest" != "${GITHUB_REF_NAME}" ]; then
+            echo "Refusing to publish: ${newest} is newer than ${GITHUB_REF_NAME}, and its handbook stays" >&2
+            exit 1
+          fi
+
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

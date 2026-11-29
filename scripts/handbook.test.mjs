@@ -2,7 +2,9 @@
 // only CI's lint job and release tags do (.github/workflows/handbook.yml):
 // every page of handbook/.vitepress/pages.ts exists and no other page
 // does; every picture a page shows is one the journeys take (`picture` in
-// e2e/specs), and every picture they take is shown.
+// e2e/specs), and every picture they take is shown. `shot` is not one of
+// them: it writes the full-page screenshots of npm run e2e:screenshots,
+// which git ignores.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
