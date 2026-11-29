@@ -32,7 +32,7 @@ usePageTitle(() => 'Ablauf am Wahltag')
   <h2>Am Wahltag</h2>
   <ol>
     <li>Den 1. Wahlgang öffnen. Ab jetzt ändern sich Kandidat:innen und die Stimmkarten des 1. Wahlgangs nicht mehr.</li>
-    <li>Stimmkarten ausgeben, eine je wahlberechtigte Person, nach Ausweiskontrolle durch die Wahlkommission. Die Karte wählt; wer sie hat, wählt.</li>
+    <li>Stimmkarten ausgeben: Jede wahlberechtigte Person zieht eine aus dem Stapel ihrer Klasse. Wer wahlberechtigt ist, wird vor Ort geprüft, nicht in der App. Die Karte wählt; wer sie hat, wählt.</li>
     <li>Die Beteiligung mitlesen: sie zählt verwendete Stimmkarten, nie Stimmen für jemanden.</li>
     <li>Den 1. Wahlgang beenden und auszählen, sobald alle gewählt haben. Die Stimmzettel werden versiegelt und ausgezählt; das Ergebnis mit Herleitung erscheint.</li>
     <li>Braucht eine Wahl ein Los, zieht es die Wahlkommission; die Wahlleitung trägt die Reihenfolge mit Begründung ein.</li>

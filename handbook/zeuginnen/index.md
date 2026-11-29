@@ -31,7 +31,7 @@ Während der Stimmabgabe zeigt der Schritt Wahltag die Beteiligung, wie bei der 
 
 Worauf du achten kannst:
 
-- Jede wahlberechtigte Person bekommt genau eine Stimmkarte, nach der Ausweiskontrolle durch die Wahlkommission, und zieht sie selbst aus dem Stapel ihrer Klasse.
+- Jede wahlberechtigte Person zieht genau eine Stimmkarte, selbst und aus dem Stapel ihrer Klasse.
 - Niemand sieht zu, wie jemand am Handy wählt.
 - Die Beteiligung passt ungefähr zu den Personen, die gewählt haben. Sie zählt eine Stimmkarte, sobald mit ihr in mindestens einer Wahl abgestimmt wurde.
 
