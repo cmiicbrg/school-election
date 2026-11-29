@@ -20,7 +20,9 @@ name: Publish Image
 # never moves back to an older release. Then the release's notes go to a
 # GitHub Release on the tag (scripts/release-notes.mjs: the images with
 # their digests, whether the line moved, the migrations new since the
-# previous release, the pull requests merged since it).
+# previous release, the handbook, the pull requests merged since it), and
+# the handbook goes to GitHub Pages from the newest release
+# (handbook.yml).
 
 'on':
   workflow_dispatch: {}
@@ -337,8 +339,9 @@ jobs:
           git ls-remote --tags --refs origin 'refs/tags/v[0-9]*' | sed 's|.*refs/tags/||' | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -V > tags.txt
           grep -qx "$release" tags.txt || { echo "Refusing to write notes: ${release} is not a tag of the repository" >&2; exit 1; }
           previous="$(grep -x -B1 "$release" tags.txt | head -n 1 | grep -vx "$release" || true)"
+          newest="$(tail -n 1 tags.txt)"
           latest=false
-          if [ "$(tail -n 1 tags.txt)" = "$release" ]; then latest=true; fi
+          if [ "$newest" = "$release" ]; then latest=true; fi
           # The migrations a release brings, as its migrator reads them
           # (apps/api/scripts/migrate.ts): the .sql files of apps/api/migrations.
           migrations_at() {
@@ -353,6 +356,7 @@ jobs:
             --postgres="${POSTGRES_IMAGE}:${release}@${POSTGRES_DIGEST}" \
             --line="$LINE" --line-moved="$LINE_MOVED" --line-newer="$LINE_NEWER" \
             --migrations="$(migrations_at "$release")" --previous-migrations="$previous_migrations" \
+            --handbook="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" --newest="$newest" \
             --repository="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" > notes.md
           echo "previous=${previous}" >> "$GITHUB_OUTPUT"
           echo "latest=${latest}" >> "$GITHUB_OUTPUT"
@@ -385,6 +389,19 @@ jobs:
             gh release create "$release" --verify-tag --title "$release" --notes-file release.md --latest="$LATEST"
           fi
           echo "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${release}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The handbook of this release, built and published from the same tag
+  # once the images are out (handbook.yml, a reusable workflow, which also
+  # runs by hand for a handbook-only republish); only the newest release
+  # moves it.
+  handbook:
+    name: Handbook
+    needs: publish
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/handbook.yml
 
   # Bound registry growth. Each release adds an index per image, tagged
   # with the release, the immutable sha-<commit> and the moving line tag,

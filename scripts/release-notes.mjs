@@ -3,22 +3,23 @@
 // release's images are verified and tagged (.github/workflows/publish-image.yml,
 // the `release` job): what a host pulls, with the digests; whether the line
 // moved to it; the migrations new since the previous release, which decide
-// whether a host can go back to it; how to verify an image. GitHub's
-// generated notes (the pull requests merged since the previous release)
+// whether a host can go back to it; how to verify an image; which release
+// the handbook describes. GitHub's generated notes (the pull requests merged since the previous release)
 // follow it.
 //
 // Usage: node scripts/release-notes.mjs --tag=v1.2.0 --previous=v1.1.0 --app=<image ref> --postgres=<image ref>
 //   --line=v1 --line-moved=yes|no --line-newer=<tag> --migrations=<files> --previous-migrations=<files>
-//   --repository=<url>
+//   --handbook=<url> --newest=<tag> --repository=<url>
 // An image ref is `image:tag@sha256:…`, as the step summary writes it. The migrations are the file
 // names in apps/api/migrations at each tag, comma-separated. `line-newer` is the newer release of the
 // line when the line did not move, empty when it did; `previous` and `previous-migrations` are empty for
-// a first release.
+// a first release. `newest` is the newest release tag of the repository, this one or a later one: the
+// handbook is republished from that one alone (.github/workflows/handbook.yml).
 
 import { fileURLToPath } from 'node:url'
 
 /** The notes above GitHub's generated part, as Markdown. */
-export function releaseNotes({ tag, previous, images, line, lineMoved, lineNewer, migrations, previousMigrations, repositoryUrl }) {
+export function releaseNotes({ tag, previous, images, line, lineMoved, lineNewer, migrations, previousMigrations, handbookUrl, newest, repositoryUrl }) {
   const guide = (anchor) => `${repositoryUrl}/blob/${tag}/deploy/README.md#${anchor}`
   // The first release of a major line: no host follows it yet, and the way back to the line before
   // is never the same database, since a PostgreSQL major comes only with an app major.
@@ -45,6 +46,10 @@ export function releaseNotes({ tag, previous, images, line, lineMoved, lineNewer
     '```',
     '',
     `A host's policy (\`deploy/policy.json\`) checks the same signature on every pull; the key is [\`deploy/cosign.pub\`](${repositoryUrl}/blob/${tag}/deploy/cosign.pub).`,
+    '',
+    '## Handbook',
+    '',
+    newest === tag ? `<${handbookUrl}> is republished from this release.` : `<${handbookUrl}> stays with ${newest}, the newest release.`,
   ].join('\n')
 }
 
@@ -65,7 +70,7 @@ function migrationLine({ previous, newMajor, migrations, previousMigrations, upd
   return `New since ${previous}: ${code(added)}. The migrator of an earlier release refuses a database this release has migrated, so a host does not go back behind it; the way back is the backup taken before the update ([Updates](${updatesUrl})).`
 }
 
-const FLAGS = new Set(['tag', 'previous', 'app', 'postgres', 'line', 'line-moved', 'line-newer', 'migrations', 'previous-migrations', 'repository'])
+const FLAGS = new Set(['tag', 'previous', 'app', 'postgres', 'line', 'line-moved', 'line-newer', 'migrations', 'previous-migrations', 'handbook', 'newest', 'repository'])
 const MIGRATION = /^\d{4}_[a-z0-9_]+\.sql$/
 
 /** A comma-separated list of migration file names; every name as the migrator's directory holds them. */
@@ -101,6 +106,7 @@ export function parseArgs(argv) {
   for (const flag of FLAGS) if (!Object.hasOwn(values, flag)) throw new Error(`Missing: --${flag}`)
   if (!['yes', 'no'].includes(values['line-moved'])) throw new Error('--line-moved must be yes or no')
   if (values['line-moved'] === 'no' && values['line-newer'] === '') throw new Error('--line-newer names the newer release of the line')
+  if (values.newest === '') throw new Error('--newest names the newest release tag')
   const { migrations, previousMigrations } = migrationArgs(values)
   return {
     tag: values.tag,
@@ -111,6 +117,8 @@ export function parseArgs(argv) {
     lineNewer: values['line-newer'],
     migrations,
     previousMigrations,
+    handbookUrl: values.handbook,
+    newest: values.newest,
     repositoryUrl: values.repository,
   }
 }

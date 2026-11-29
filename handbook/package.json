@@ -1,0 +1,17 @@
+{
+  "name": "@school-election/handbook",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The handbooks for the Wahlleitung, the witnesses and the classes that vote: a VitePress site in German, published to GitHub Pages from release tags.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "vitepress": "2.0.0-alpha.21"
+  }
+}

@@ -9,13 +9,16 @@
   "workspaces": [
     "packages/election-core",
     "apps/api",
-    "apps/web"
+    "apps/web",
+    "handbook"
   ],
   "scripts": {
     "dev:api": "npm run dev --workspace apps/api",
     "dev:api:fake-entra": "npm run dev:fake-entra --workspace apps/api",
     "dev:web": "npm run dev --workspace apps/web",
     "build": "npm run build --workspace apps/web",
+    "handbook": "npm run build --workspace handbook",
+    "handbook:dev": "npm run dev --workspace handbook",
     "migrate": "npm run migrate --workspace apps/api",
     "verify": "node apps/api/scripts/verify.ts",
     "test": "node --test \"scripts/**/*.test.mjs\" && npm test --workspaces --if-present",
