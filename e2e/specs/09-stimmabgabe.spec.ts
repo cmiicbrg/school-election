@@ -67,7 +67,7 @@ test('die Lehrkraft startet den Probelauf; der Code aus dem QR-Code verlässt di
   await probe().getByRole('button', { name: 'Probelauf starten' }).click()
   await expect(probe().getByRole('status')).toHaveText('Probelauf gestartet: Stimmen zählen nicht, und nichts bleibt.')
   await expect(run().getByTestId('state')).toHaveText('Der Probelauf läuft: Stimmen zählen nicht, und nichts bleibt.')
-  await expect(anna.getByText(/^Probelauf · Ihre Rolle: Wahlleitung/)).toBeVisible()
+  await expect(anna.getByText(/^Probelauf · Deine Rolle: Wahlleitung/)).toBeVisible()
   // The Probelauf is the step of the moment: starting it finished the cards, although nobody marked them done in this browser.
   const steps = anna.getByRole('navigation', { name: 'Schritte' })
   await expect(steps.locator('[aria-current="step"]')).toContainText('Probelauf')
@@ -123,7 +123,7 @@ test('der Stimmzettel für Schulsprecher/in: drei Zeilen mit 6, 5 und 4 Punkten,
 
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByRole('heading', { name: `Prüfen: ${SCHOOL}` })).toBeFocused()
-  await expect(page.getByRole('list', { name: 'Ihr Stimmzettel' }).getByRole('listitem')).toHaveText([
+  await expect(page.getByRole('list', { name: 'Dein Stimmzettel' }).getByRole('listitem')).toHaveText([
     '6 Punkte · Schulsprecher/in: Paula Berger',
     '5 Punkte · 1. Stellvertretung Schulsprecher/in: Renate Wagner',
     '4 Punkte · 2. Stellvertretung Schulsprecher/in: Quirin Huber-Mayer',
@@ -155,8 +155,8 @@ test('der Klassensprecher-Stimmzettel mit einer leeren Zeile: ungültig, nur mit
   await shot(page, '22-handy-ungueltig')
   await page.getByRole('button', { name: 'Ungültig abgeben' }).click()
   await expect(page.getByRole('heading', { name: 'Danke!' })).toBeFocused()
-  await expect(page.getByText('Ihre Stimmen sind abgegeben.')).toBeVisible()
-  await expect(page.getByText('Diese Stimmkarte ist damit verbraucht. Sie können diese Seite jetzt schließen.')).toBeVisible()
+  await expect(page.getByText('Deine Stimmen sind abgegeben.')).toBeVisible()
+  await expect(page.getByText('Diese Stimmkarte ist damit verbraucht. Die Seite kann jetzt geschlossen werden.')).toBeVisible()
   await shot(page, '23-handy-fertig')
   expect((await phone.cookies()).map((cookie) => cookie.name)).not.toContain('__Secure-voter-session')
   expect(requested.filter((url) => url.includes(firstKey()))).toEqual([])
@@ -185,19 +185,19 @@ test('derselbe Code getippt: Tippfehler werden vor dem Senden erkannt, die Karte
 
   await typed.getByLabel('Code').fill(key.slice(0, 19))
   await typed.getByRole('button', { name: 'Weiter' }).click()
-  await expect(typed.getByRole('alert')).toHaveText('Der Code hat 20 Zeichen. Bitte vergleichen Sie Ihre Eingabe mit der Stimmkarte.')
+  await expect(typed.getByRole('alert')).toHaveText('Der Code hat 20 Zeichen. Bitte die Eingabe mit der Stimmkarte vergleichen.')
   await typed.getByLabel('Code').fill(`${key.slice(0, 19)}${key[19] === 'A' ? 'B' : 'A'}`)
   await typed.getByRole('button', { name: 'Weiter' }).click()
-  await expect(typed.getByRole('alert')).toHaveText('Da ist ein Tippfehler. Bitte vergleichen Sie Ihre Eingabe mit der Stimmkarte.')
+  await expect(typed.getByRole('alert')).toHaveText('Da ist ein Tippfehler. Bitte die Eingabe mit der Stimmkarte vergleichen.')
   await typed.getByLabel('Code').fill(`${key.slice(0, 19)}U`)
   await typed.getByRole('button', { name: 'Weiter' }).click()
-  await expect(typed.getByRole('alert')).toHaveText('Ein Zeichen kommt in Codes nicht vor: Ein Code hat Ziffern und Buchstaben, aber kein U. Bitte vergleichen Sie Ihre Eingabe mit der Stimmkarte.')
+  await expect(typed.getByRole('alert')).toHaveText('Ein Zeichen kommt in Codes nicht vor: Ein Code hat Ziffern und Buchstaben, aber kein U. Bitte die Eingabe mit der Stimmkarte vergleichen.')
   expect(sent).toEqual([])
 
   // The card of a replaced batch: well formed, and refused as an unknown code is.
   await typed.getByLabel('Code').fill(voidKey())
   await refused(typed, 404, () => typed.getByRole('button', { name: 'Weiter' }).click())
-  await expect(typed.getByRole('alert')).toHaveText('Diesen Code gibt es nicht. Bitte vergleichen Sie Ihre Eingabe mit der Stimmkarte.')
+  await expect(typed.getByRole('alert')).toHaveText('Diesen Code gibt es nicht. Bitte die Eingabe mit der Stimmkarte vergleichen.')
 
   // Lower case with spaces, as a person types it: shown as the card prints it.
   await typed.getByLabel('Code').fill(key.toLowerCase().match(/.{1,4}/g)?.join(' ') ?? '')
@@ -211,7 +211,7 @@ test('derselbe Code getippt: Tippfehler werden vor dem Senden erkannt, die Karte
   await other.route('**/api/voter/session/end', (route) => route.abort())
   expectFailure(new URL(`${BASE_PATH}/api/voter/session/end`, typed.url()).toString())
   await typed.getByRole('button', { name: 'Anderen Code eingeben' }).click()
-  await expect(typed.getByRole('alert')).toHaveText('Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.')
+  await expect(typed.getByRole('alert')).toHaveText('Das hat nicht geklappt. Bitte noch einmal versuchen.')
   await expect(typed.getByRole('heading', { name: 'Schon abgestimmt' })).toBeVisible()
   await other.unroute('**/api/voter/session/end')
   await typed.getByRole('button', { name: 'Anderen Code eingeben' }).click()
@@ -312,7 +312,7 @@ test('ein zweiter Code läuft über ein Neuladen der Seite weiter; nach dem Ende
   await refused(reloaded, 409, async () => {
     await reloaded.reload()
   })
-  await expect(reloaded.getByRole('alert')).toHaveText('Die Stimmabgabe hat noch nicht begonnen. Bitte versuchen Sie es später noch einmal.')
+  await expect(reloaded.getByRole('alert')).toHaveText('Die Stimmabgabe hat noch nicht begonnen. Bitte später noch einmal versuchen.')
   await context.close()
 })
 
@@ -325,7 +325,7 @@ test('eine Stichwahl-Stimmkarte vor der Stichwahl sagt, dass sie erst dann gilt;
   await refused(scanned, 409, async () => {
     await scanned.goto(at(`/v/#${runoffKey}`))
   })
-  await expect(scanned.getByRole('alert')).toHaveText('Das ist eine Stichwahl-Stimmkarte. Sie gilt erst, wenn die Stichwahl beginnt.')
+  await expect(scanned.getByRole('alert')).toHaveText('Das ist eine Stichwahl-Stimmkarte; sie gilt erst, wenn die Stichwahl beginnt.')
   await expect(scanned).toHaveURL(urlOf('/v'))
   expect(await scanned.evaluate(() => window.location.hash)).toBe('')
 
@@ -333,7 +333,7 @@ test('eine Stichwahl-Stimmkarte vor der Stichwahl sagt, dass sie erst dann gilt;
   const lost = await context.newPage()
   await lost.goto(at('/'))
   await expect(lost.getByRole('heading', { name: 'Anmeldung', exact: true })).toBeVisible()
-  await expect(lost.getByText('Sie möchten wählen? Dafür ist keine Anmeldung nötig.')).toBeVisible()
+  await expect(lost.getByText('Du möchtest wählen? Dafür ist keine Anmeldung nötig.')).toBeVisible()
   await lost.getByRole('link', { name: 'Zur Stimmabgabe' }).click()
   await expect(lost.getByRole('heading', { name: 'Stimmabgabe' })).toBeVisible()
   await expect(lost).toHaveURL(urlOf('/v'))

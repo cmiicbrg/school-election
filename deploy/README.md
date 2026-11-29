@@ -94,6 +94,7 @@ Fill in `.env`:
 - `ENTRA_TENANT_ID` and `ENTRA_CLIENT_ID` come from the app registration.
 - `TRUST_PROXY` names the addresses whose `X-Forwarded-For` and `X-Forwarded-Proto` the app believes.
 - `LOG_LEVEL` is `info`, `warn` or `error`.
+- `FORM_OF_ADDRESS` is `du`, the default, or `sie`: how the app addresses teachers, witnesses and voters alike. A restart switches it.
 
 The proxy, or the tunnel's end on this host, connects to `127.0.0.1:3000`, but rootless podman forwards that connection into the container from an address on the app's egress network, so the app never sees 127.0.0.1. If `TRUST_PROXY` does not cover that address, the app ignores the forwarded headers and takes every request for one client, so the per-address limits on sign-in apply to everyone at once. Rootless podman takes networks from `10.89.0.0/16` unless configured otherwise, which is the value in `.env.example`. Since the app's port is published on loopback only, nothing but the proxy's connection and other containers on this host arrive from there. If other podman stacks run on the same host, narrow it to the subnet that `podman network inspect school-election-egress` shows after the first start; that subnet stays until the network is removed.
 

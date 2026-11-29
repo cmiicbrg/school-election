@@ -12,10 +12,10 @@ defineProps<{
 
 <template>
   <p v-if="all">
-    Diese Seite zeigt alle gültigen Stapel des Wahlgangs, jeden mit immer denselben Codes; ein zusätzlicher oder ersetzter Stapel kommt beim nächsten Öffnen dazu. Sie kann bis zum Beginn des Wahlgangs noch einmal gedruckt werden.
+    Diese Seite zeigt alle gültigen Stapel des Wahlgangs, jeden mit immer denselben Codes; ein zusätzlicher oder ersetzter Stapel kommt beim nächsten Öffnen dazu. Die Seite kann bis zum Beginn des Wahlgangs noch einmal gedruckt werden.
   </p>
   <p v-else>
-    Diese Seite zeigt immer dieselben Codes. Sie kann bis zum Beginn des Wahlgangs noch einmal gedruckt werden; neue Codes gibt es nur über „Stapel ersetzen“ auf der Seite des Wahltermins.
+    Diese Seite zeigt immer dieselben Codes. Die Seite kann bis zum Beginn des Wahlgangs noch einmal gedruckt werden; neue Codes gibt es nur über „Stapel ersetzen“ auf der Seite des Wahltermins.
   </p>
   <p>
     Ohne Verkleinerung drucken (tatsächliche Größe, keine Ränder): Jede Karte ist genau ein Sechstel des Blattes, drei Schnitte entlang der Linien trennen sie.

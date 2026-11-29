@@ -76,7 +76,7 @@ async function prepare(confirmed?: readonly StaleBatch[]): Promise<void> {
   } catch (err) {
     if (err instanceof ApiError && err.code === 'void_required' && Array.isArray(err.body.batches)) {
       stale.value = err.body.batches as StaleBatch[]
-      if (confirmed) error.value = 'Die betroffenen Stimmkarten haben sich geändert; bitte prüfen Sie die Liste noch einmal.'
+      if (confirmed) error.value = 'Die betroffenen Stimmkarten haben sich geändert; bitte die Liste noch einmal prüfen.'
     } else if (err instanceof ApiError && err.code === 'not_ready' && Array.isArray(err.body.problems)) {
       problems.value = err.body.problems as Problem[]
     } else {

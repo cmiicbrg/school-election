@@ -30,6 +30,7 @@ import ReviewStep from '../voter/ReviewStep.vue'
 import SlotBallot from '../voter/SlotBallot.vue'
 import { castBallot, contests, endSession, redeem, VoterError, type VoterBallot, type VoterContest, type VoterElection } from '../voter/voter-api.ts'
 import { keyHint, messageFor } from '../voter/voter-rules.ts'
+import { WORDS } from '../lib/address.ts'
 
 type Step =
   | { kind: 'loading' }
@@ -344,9 +345,9 @@ function end(): void {
               name="check"
               :size="22"
             />
-            {{ step.ballots > 1 ? 'Ihre Stimmen sind abgegeben.' : 'Ihre Stimme ist abgegeben.' }}
+            {{ WORDS.votesCast(step.ballots) }}
           </p>
-          <p>Diese Stimmkarte ist damit verbraucht. Sie können diese Seite jetzt schließen.</p>
+          <p>Diese Stimmkarte ist damit verbraucht. Die Seite kann jetzt geschlossen werden.</p>
         </template>
       </section>
     </main>

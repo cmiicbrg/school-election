@@ -49,7 +49,7 @@ interface Stack {
 
 const MESSAGES: Record<string, string> = {
   forbidden: 'Die Codes der Stimmkarten sind für Zeug:innen erst sichtbar, wenn ihr Wahlgang beendet ist.',
-  not_found: 'Diesen Wahltermin gibt es nicht, oder er ist nicht Ihrer.',
+  not_found: 'Diesen Wahltermin gibt es nicht, oder der Zugriff darauf fehlt.',
 }
 const FAILED = 'Die Stimmkarten konnten nicht geladen werden.'
 

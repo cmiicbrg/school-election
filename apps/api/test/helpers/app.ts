@@ -38,10 +38,10 @@ export async function buildTestApp(env: Record<string, string> = {}, db: Databas
   return { app, logs: () => captured }
 }
 
-/** A throwaway web build: index.html as Vite writes it, with the base-path tag and one relative asset reference, and that asset. */
+/** A throwaway web build: index.html as Vite writes it, with the base-path and form-of-address tags and one relative asset reference, and that asset. */
 export function fakeWebDist(): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'school-election-web-'))
-  writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>app</title><meta name="base-path" content="/"><script type="module" src="./assets/index-abc.js"></script>')
+  writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>app</title><meta name="base-path" content="/"><meta name="form-of-address" content="du"><script type="module" src="./assets/index-abc.js"></script>')
   mkdirSync(path.join(dir, 'assets'))
   writeFileSync(path.join(dir, 'assets', 'index-abc.js'), 'console.log(1)\n')
   return dir

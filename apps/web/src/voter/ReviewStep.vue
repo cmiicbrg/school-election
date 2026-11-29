@@ -9,6 +9,7 @@ import { computed, ref } from 'vue'
 import { review } from './ballot-state.ts'
 import type { VoterBallot, VoterContest } from './voter-api.ts'
 import { candidateName, emptyRowsText, pointsLabel, slotRows, yesOrNo } from './voter-rules.ts'
+import { WORDS } from '../lib/address.ts'
 
 const props = defineProps<{
   contest: VoterContest
@@ -48,15 +49,15 @@ const lines = computed(() => {
       Prüfen: {{ contest.title }}
     </h1>
     <p v-if="ballot.kind === 'no'">
-      Sie stimmen mit <strong>Nein</strong>.
+      {{ WORDS.votingWith }} <strong>Nein</strong>.
     </p>
     <p v-else-if="single">
-      Sie stimmen mit <strong>Ja</strong> für {{ lines[0]?.name }}.
+      {{ WORDS.votingWith }} <strong>Ja</strong> für {{ lines[0]?.name }}.
     </p>
     <ul
       v-else
       class="plain lines"
-      aria-label="Ihr Stimmzettel"
+      :aria-label="WORDS.yourBallot"
     >
       <li
         v-for="line in lines"

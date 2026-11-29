@@ -172,8 +172,9 @@ test('unknown API paths get JSON; other page paths get the web app', async (t) =
     assert.equal(page.statusCode, 200, url)
     assert.match(String(page.headers['content-type']), /text\/html/)
     assert.match(page.body, /<title>app<\/title>/)
-    // The page is told the base path, and its asset references are made absolute.
+    // The page is told the base path and the form of address, and its asset references are made absolute.
     assert.match(page.body, /<meta name="base-path" content="\/">/)
+    assert.match(page.body, /<meta name="form-of-address" content="du">/)
     assert.match(page.body, /src="\/assets\/index-abc\.js"/)
     assert.equal(page.headers['cache-control'], 'no-cache', url)
   }
@@ -197,6 +198,16 @@ test('unknown API paths get JSON; other page paths get the web app', async (t) =
     assert.deepEqual(asset.json(), { error: 'not_found' })
   }
   assert.equal((await app.inject({ method: 'POST', url: '/admin/x', headers: sameOrigin })).statusCode, 404)
+})
+
+test('the page says the form of address the instance is configured with, on every page path', async (t) => {
+  const { app } = await buildTestApp({ FORM_OF_ADDRESS: 'sie', WEB_DIST_DIR: fakeWebDist() })
+  t.after(() => app.close())
+  for (const url of ['/', '/v', '/wahlen/42']) {
+    const page = await app.inject({ method: 'GET', url })
+    assert.equal(page.statusCode, 200, url)
+    assert.match(page.body, /<meta name="form-of-address" content="sie">/, url)
+  }
 })
 
 test('under a base path, the app answers below it alone, and the page carries the path', async (t) => {

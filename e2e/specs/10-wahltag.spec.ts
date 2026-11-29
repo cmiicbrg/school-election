@@ -81,7 +81,7 @@ test('die Wahlleitung öffnet die Wahl: der Dialog, dann läuft sie, und der Auf
   await openAnyway.click()
   await expect(run(anna).getByRole('status')).toHaveText('Der 1. Wahlgang ist geöffnet.')
   await expect(run(anna).getByTestId('state')).toHaveText('Der 1. Wahlgang läuft.')
-  await expect(anna.getByText(/^1\. Wahlgang läuft · Ihre Rolle/)).toBeVisible()
+  await expect(anna.getByText(/^1\. Wahlgang läuft · Deine Rolle/)).toBeVisible()
   // Everything before the day is done now: the cards and the Probelauf with the opening, and the day is the step.
   await expect(anna.getByRole('navigation', { name: 'Schritte' }).locator('[aria-current="step"]')).toContainText('Wahltag')
   await expect(anna.getByRole('region').first()).toHaveAccessibleName('Wahltag')
@@ -131,7 +131,7 @@ test('die Wahl schließen: der Dialog, die Versiegelung, das Ergebnis in Worten;
   await expect(results(anna).getByRole('alert')).toHaveCount(0)
   await expect(contestResult(anna, CLASS_1A)).toBeVisible()
   await expect(run(anna).getByTestId('state')).toHaveText('Der 1. Wahlgang ist beendet und ausgezählt.')
-  await expect(anna.getByText(/^1\. Wahlgang ausgezählt · Ihre Rolle/)).toBeVisible()
+  await expect(anna.getByText(/^1\. Wahlgang ausgezählt · Deine Rolle/)).toBeVisible()
 
   const klass = contestResult(anna, CLASS_1A)
   await expect(klass).toContainText('1. Wahlgang: 4 Stimmen. Erste Stellen:')
@@ -156,7 +156,7 @@ test('die Wahl schließen: der Dialog, die Versiegelung, das Ergebnis in Worten;
 test('die Zeugin sieht das Los ohne Formular; die Wahlleitung trägt die Ziehung ein, und die Stichwahl steht fest, auch auf der Seite der Zeugin', async () => {
   // The close reached the witness's page by itself.
   await expect(run(wanda).getByTestId('state')).toHaveText('Der 1. Wahlgang ist beendet und ausgezählt.')
-  await expect(wanda.getByText(/^1\. Wahlgang ausgezählt · Ihre Rolle: Zeug:in/)).toBeVisible()
+  await expect(wanda.getByText(/^1\. Wahlgang ausgezählt · Deine Rolle: Zeug:in/)).toBeVisible()
   const theirs = contestResult(wanda, SCHOOL)
   await expect(theirs.getByTestId('lot-runoff-entry')).toContainText('sind gleichauf')
   await expect(theirs.getByRole('form')).toHaveCount(0)
@@ -204,7 +204,7 @@ test('Stichwahl aktivieren: der Hinweis auf die Stichwahl-Stimmkarten je Klasse,
   await dialog('Stichwahl aktivieren?').getByRole('button', { name: 'Ja, Stichwahl aktivieren' }).click()
   await expect(run(anna).getByRole('status')).toHaveText('Die Stichwahl läuft: 10 Stichwahl-Stimmkarten gelten jetzt.')
   await expect(run(anna).getByTestId('state')).toHaveText('Die Stichwahl läuft.')
-  await expect(anna.getByText(/^Stichwahl läuft · Ihre Rolle/)).toBeVisible()
+  await expect(anna.getByText(/^Stichwahl läuft · Deine Rolle/)).toBeVisible()
   await expect(run(anna).getByTestId('turnout')).toContainText('0 von 10 Stimmkarten der Stichwahl verwendet')
   await shot(anna, '30-stichwahl')
 
@@ -227,7 +227,7 @@ test('drei Stichwahl-Stimmkarten wählen; die Stichwahl schließen: Renate Wagne
   await dialog('Stichwahl beenden und auszählen?').getByRole('button', { name: 'Ja, beenden und auszählen' }).click()
   await expect(run(anna).getByRole('status')).toHaveText('Stichwahl beendet: 3 Stimmzettel versiegelt und ausgezählt.')
   await expect(run(anna).getByTestId('state')).toHaveText('Die Stichwahl ist beendet und ausgezählt.')
-  await expect(anna.getByText(/^Stichwahl ausgezählt · Ihre Rolle/)).toBeVisible()
+  await expect(anna.getByText(/^Stichwahl ausgezählt · Deine Rolle/)).toBeVisible()
 
   const school = contestResult(anna, SCHOOL)
   await expect(school).toContainText('Stichwahl: 3 Stimmen. Stimmen:')
@@ -289,7 +289,7 @@ test('ein Co-Admin schließt nicht ab; die Wahlleitung schließt mit Begründung
   // The clean-up before the declaration takes a few seconds.
   await expect(finalizing(anna).getByRole('status')).toHaveText('Das Ergebnis ist festgestellt.', { timeout: 30_000 })
   await expect(run(anna).getByTestId('state')).toHaveText(/^Ergebnis festgestellt am \d{1,2}\.\d{1,2}\.\d{4}, \d{2}:\d{2} durch Anna Lehrerin: Ergebnis festgestellt$/)
-  await expect(anna.getByText(/^Abgeschlossen · Ihre Rolle/)).toBeVisible()
+  await expect(anna.getByText(/^Abgeschlossen · Deine Rolle/)).toBeVisible()
   await expect(anna.getByText('Das Ergebnis ist festgestellt: nichts ändert sich mehr.')).toBeVisible()
   await expect(anna.getByRole('region', { name: 'Mitglieder' })).toContainText('Das Ergebnis ist festgestellt; Mitglieder ändern sich nicht mehr.')
   await expect(anna.getByRole('form', { name: 'Einladen' })).toHaveCount(0)

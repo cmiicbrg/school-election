@@ -10,6 +10,7 @@ import LineIcon from '../components/LineIcon.vue'
 import { ROUND_LABELS } from '../lib/labels.ts'
 import type { VoterContest, VoterElection } from './voter-api.ts'
 import { castText, remainingText } from './voter-rules.ts'
+import { WORDS } from '../lib/address.ts'
 
 const props = defineProps<{
   election: VoterElection
@@ -56,7 +57,7 @@ const status = computed(() => {
       {{ message }}
     </p>
     <template v-if="election.contests.length > 0">
-      <h2>Ihre Wahlen</h2>
+      <h2>{{ WORDS.yourContests }}</h2>
       <ul
         class="plain contests"
         aria-label="Wahlen"

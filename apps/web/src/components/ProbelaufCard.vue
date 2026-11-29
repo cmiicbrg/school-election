@@ -22,7 +22,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ toggle: [] }>()
 
-const INTRO = 'Der Probelauf nimmt Stimmen mit den echten Stimmkarten an. Sie zählen nicht, und beim Beenden wird alles verworfen; er kann mehrmals laufen.'
+const INTRO = 'Der Probelauf nimmt Stimmen mit den echten Stimmkarten an. Die Stimmen zählen nicht, und beim Beenden wird alles verworfen; er kann mehrmals laufen.'
 
 const notice = computed(() => props.day.noticeIn('probelauf'))
 const error = computed(() => props.day.errorIn('probelauf'))

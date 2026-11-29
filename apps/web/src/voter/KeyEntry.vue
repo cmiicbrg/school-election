@@ -7,6 +7,7 @@
 
 import { computed, onMounted, ref } from 'vue'
 import { groupedKey, keyHint } from './voter-rules.ts'
+import { WORDS } from '../lib/address.ts'
 
 const props = defineProps<{
   message: string | null
@@ -44,13 +45,13 @@ function submit(): void {
     >
       Stimmabgabe
     </h1>
-    <p>Geben Sie den Code von Ihrer Stimmkarte ein.</p>
+    <p>{{ WORDS.enterKey }}</p>
     <label for="voter-key">Code</label>
     <p
       id="voter-key-hint"
       class="hint muted"
     >
-      Der Code steht auf der Stimmkarte unter dem QR-Code: 20 Zeichen in Gruppen zu vier. Wenn Sie den QR-Code scannen, ist der Code schon eingetragen.
+      Der Code steht auf der Stimmkarte unter dem QR-Code: 20 Zeichen in Gruppen zu vier. Mit dem QR-Code ist der Code schon eingetragen.
     </p>
     <input
       id="voter-key"

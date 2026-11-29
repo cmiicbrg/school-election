@@ -18,7 +18,7 @@ test('wer nicht angemeldet ist, landet auf der Anmeldeseite und kommt angemeldet
   await expect(page).toHaveURL(urlOf('/'))
   await expect(page.getByRole('heading', { name: 'Meine Wahltermine' })).toBeVisible()
   await expect(page).toHaveTitle('Meine Wahltermine – Schulwahl')
-  await expect(page.getByText('Sie sind noch bei keinem Wahltermin Mitglied.')).toBeVisible()
+  await expect(page.getByText('Du bist noch bei keinem Wahltermin Mitglied.')).toBeVisible()
   await shot(page, '02-meine-wahlen-leer')
   await signOut(page)
   await expect(page.getByRole('navigation', { name: 'Konto' })).toHaveCount(0)

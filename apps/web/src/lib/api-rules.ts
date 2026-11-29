@@ -2,6 +2,8 @@
 // node:test can check it: how a refusal is represented, and where a
 // signed-out person is sent.
 
+import { WORDS } from './address.ts'
+
 /** A refused request: the API's error code, for a validation error its message, and the whole body for a refusal that says more (void_required names batches). */
 export class ApiError extends Error {
   override name = 'ApiError'
@@ -42,9 +44,9 @@ export function loginUrl(returnTo: string): string {
 
 /** What a person is told when the API refuses, by its code; the validation message names a field, never a value. */
 export const ERROR_MESSAGES: Readonly<Record<string, string>> = {
-  unauthenticated: 'Bitte melden Sie sich an.',
-  forbidden: 'Dafür fehlt Ihnen die Berechtigung.',
-  not_found: 'Das gibt es nicht, oder Sie sind nicht Mitglied dieses Wahltermins.',
+  unauthenticated: 'Bitte anmelden.',
+  forbidden: 'Dafür fehlt die Berechtigung.',
+  not_found: WORDS.notFound,
   cross_site_request: 'Die Anfrage kam nicht von dieser Seite.',
   election_final: 'Das Ergebnis ist festgestellt; nichts ändert sich mehr.',
   not_draft: 'Das ist nur im Entwurf möglich.',
@@ -77,7 +79,7 @@ export const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   election_changed: 'Der Wahltermin hat sich inzwischen geändert. Bitte die Seite neu laden.',
   too_long: 'Der Text ist zu lang.',
   FST_ERR_VALIDATION: 'Die Eingabe ist unvollständig oder zu lang.',
-  request_failed: 'Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.',
+  request_failed: 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
 }
 
 /**
