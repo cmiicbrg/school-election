@@ -27,6 +27,7 @@ import VotingAddress from '../components/VotingAddress.vue'
 import { apiGet } from '../lib/api.ts'
 import { errorMessage, isTransient, retryDelay } from '../lib/api-rules.ts'
 import { requiredItems } from '../lib/checklist.ts'
+import { useHandbookRole } from '../lib/handbook.ts'
 import { ROLE_LABELS, ROUND_LABELS, stateLabel } from '../lib/labels.ts'
 import { usePageTitle } from '../lib/page-title.ts'
 import { setupRules } from '../lib/setup-rules.ts'
@@ -38,6 +39,7 @@ const props = defineProps<{ id: string }>()
 
 const election = ref<ElectionDetail>()
 usePageTitle(() => election.value?.title ?? 'Wahltermin')
+useHandbookRole(() => election.value?.role)
 const configuration = ref<Configuration>()
 const members = ref<Member[]>()
 const preparation = ref<Preparation>()

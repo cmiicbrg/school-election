@@ -107,9 +107,15 @@ body {
   overflow-wrap: anywhere;
 }
 
+.shell-header .help,
 .shell-header .sign-out {
   min-height: 36px;
   padding: 0 10px;
+}
+
+/* A link sized like the button beside it: its border inside its height, as a button's is. */
+.shell-header .help {
+  box-sizing: border-box;
 }
 
 .shell-main {
@@ -531,6 +537,7 @@ td {
   a.button,
   button.small,
   a.button.small,
+  .shell-header .help,
   .shell-header .sign-out {
     min-height: 44px;
   }

@@ -30,6 +30,8 @@ Mit Schulwahl wählt eine Schule geheim und vor Ort: Jede wahlberechtigte Person
 - Wer als **Zeug:in** eingeladen ist, liest das Handbuch [Zeug:innen](/zeuginnen/).
 - Was die **Klassen** über die Stimmabgabe wissen, steht im Handbuch [Wählen](/waehlen/).
 
+In Schulwahl öffnet der Link „Handbuch“ oben rechts das Handbuch für deine Rolle im Wahltermin, den du gerade ansiehst. Auf „Meine Wahltermine“ öffnet er diese Seite.
+
 Den Betrieb, also den Server, die Einrichtung in Microsoft Entra und die Updates, beschreibt die [Betriebsanleitung](https://github.com/cmiicbrg/school-election/blob/main/deploy/README.md).
 
 Diese Handbücher beschreiben die zuletzt veröffentlichte Version von Schulwahl und sprechen dich mit „du“ an. Spricht Schulwahl an deiner Schule mit „Sie“, sind die Seiten sonst dieselben.

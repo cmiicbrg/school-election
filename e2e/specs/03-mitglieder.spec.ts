@@ -1,7 +1,8 @@
 // Mitglieder: Co-Admin und Zeugin einladen; die Einladung gilt ab deren
 // nächster Anmeldung, und eine Zeugin sieht dieselben Seiten ohne
 // Bedienelemente. Ein Co-Admin lädt Zeug:innen ein und entfernt sie, aber
-// keine Co-Admins. Die Wahlleitung geht an den Co-Admin und zurück.
+// keine Co-Admins. Die Wahlleitung geht an den Co-Admin und zurück. Der
+// Link „Handbuch“ öffnet das Handbuch der eigenen Rolle im Wahltermin.
 
 import type { Page } from '@playwright/test'
 import { expect, test } from '../support/test.ts'
@@ -27,6 +28,12 @@ const members = (page: Page) => page.getByRole('region', { name: 'Mitglieder' })
 const list = (page: Page) => members(page).getByRole('list', { name: 'Mitglieder' })
 /** A member's row: their initials, their name, whether they have signed in and their address, and their role. */
 const row = (page: Page, text: string) => list(page).getByRole('listitem').filter({ hasText: text })
+/** The header's link to the handbook, which opens in a tab of its own. */
+async function expectHandbook(page: Page, path: string): Promise<void> {
+  const link = page.getByRole('navigation', { name: 'Konto' }).getByRole('link', { name: 'Handbuch' })
+  await expect(link).toHaveAttribute('href', `https://cmiicbrg.github.io/school-election/${path}`)
+  await expect(link).toHaveAttribute('target', '_blank')
+}
 
 test('die Wahlleitung lädt einen Co-Admin und eine Zeugin ein', async () => {
   await expect(row(anna, 'Anna Lehrerin')).toContainText('Anna Lehrerin (du)')
@@ -49,6 +56,20 @@ test('die Wahlleitung lädt einen Co-Admin und eine Zeugin ein', async () => {
   await picture(anna, 'mitglieder', members(anna))
 })
 
+test('das Handbuch der Wahlleitung auf den Seiten des Wahltermins, die Startseite der Handbücher bei „Meine Wahltermine“', async () => {
+  await expectHandbook(anna, 'wahlleitung/')
+  await anna.getByRole('navigation', { name: 'Seiten des Wahltermins' }).getByRole('link', { name: 'Protokoll' }).click()
+  await expect(anna.getByRole('heading', { level: 1, name: /^Protokoll: / })).toBeVisible()
+  await expectHandbook(anna, 'wahlleitung/')
+  await anna.getByRole('link', { name: 'Schulwahl' }).click()
+  await expect(anna.getByRole('heading', { level: 1, name: 'Meine Wahltermine' })).toBeVisible()
+  await expectHandbook(anna, '')
+  await anna.goBack()
+  await anna.goBack()
+  await expect(members(anna)).toBeVisible()
+  await expectHandbook(anna, 'wahlleitung/')
+})
+
 test('die Zeugin meldet sich an, sieht die Wahl ohne Bedienelemente, und steht bei der Wahlleitung als angemeldet', async ({ browser }) => {
   const wanda = await (await browser.newContext()).newPage()
   await openAs(wanda, WANDA, `/wahlen/${electionId()}`)
@@ -67,6 +88,7 @@ test('die Zeugin meldet sich an, sieht die Wahl ohne Bedienelemente, und steht b
   await expect(wanda.getByRole('region', { name: 'Einrichten' }).getByRole('checkbox')).toHaveCount(0)
   await expect(wanda.getByRole('region', { name: 'Einrichten' }).getByRole('textbox')).toHaveCount(0)
   await expect(row(wanda, 'Wanda Zeugin')).toContainText('Wanda Zeugin (du)')
+  await expectHandbook(wanda, 'zeuginnen/')
   await shot(wanda, '07-zeugin-sicht')
   await picture(wanda, 'zeugin-sicht', [wanda.getByText(/Deine Rolle: Zeug:in/), wanda.getByRole('region', { name: 'Einrichten' })])
   await wanda.context().close()
@@ -93,6 +115,7 @@ test('der Co-Admin meldet sich an, darf einrichten und Zeug:innen einladen, aber
   const carla = await (await browser.newContext()).newPage()
   await openAs(carla, CARLA, `/wahlen/${electionId()}`)
   await expect(carla.getByText(/Deine Rolle: Co-Admin · Wahlleitung: Anna Lehrerin$/)).toBeVisible()
+  await expectHandbook(carla, 'wahlleitung/')
   await expect(carla.getByRole('button', { name: 'Kandidat:in hinzufügen' }).first()).toBeVisible()
   const form = members(carla).getByRole('form', { name: 'Einladen' })
   await expect(form.getByRole('button', { name: 'Einladen' })).toBeVisible()
