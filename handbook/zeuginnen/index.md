@@ -1,6 +1,6 @@
 # Zeug:innen
 
-Zeug:innen sehen alles und ändern nichts: die Einrichtung, die Mitglieder, die Anzahl der Stimmkarten, die Beteiligung, nach dem Auszählen das Ergebnis mit seiner Herleitung und die verwendeten Codes, und jederzeit das Protokoll. Solange ein Wahlgang läuft, sieht niemand ein Ergebnis.
+Zeug:innen sehen alles und ändern nichts: die Einrichtung, die Mitglieder, die Anzahl der Stimmkarten, die Beteiligung, nach dem Auszählen das Ergebnis mit seiner Herleitung und die verwendeten Codes, und jederzeit das Protokoll. Solange ein Wahlgang läuft, sieht niemand sein Ergebnis.
 
 ## Die Einladung
 
@@ -8,7 +8,7 @@ Die Wahlleitung oder ein Co-Admin lädt dich mit deiner Schul-E-Mail-Adresse ein
 
 ## Was du siehst
 
-Du siehst dieselben Seiten wie die Wahlleitung, aber ohne Knöpfe und Eingabefelder. Oben steht deine Rolle und wer die Wahlleitung hat.
+Du siehst dieselben Seiten wie die Wahlleitung, aber ohne Eingabefelder und ohne die Knöpfe, die etwas ändern; nur den [Export](#das-protokoll) lädst du wie jedes Mitglied herunter. Oben steht deine Rolle und wer die Wahlleitung hat.
 
 ![Die Seite eines Wahltermins aus Sicht einer Zeugin: oben „Deine Rolle: Zeug:in“, der Schritt Einrichten mit den Wahlen und Kandidat:innen, ohne Eingabefelder](/bilder/zeugin-sicht.png)
 
@@ -17,7 +17,8 @@ Was du wann siehst:
 | Wann | Was |
 | --- | --- |
 | Jederzeit | Die Wahlen und Kandidat:innen, die Klassen, die Mitglieder, die Anzahl der Stimmkarten je Klasse und das [Protokoll](#das-protokoll) |
-| Während ein Wahlgang läuft | Die Beteiligung: wie viele Stimmkarten verwendet sind, insgesamt und je Wahl. Kein Ergebnis, auch kein Zwischenstand |
+| Im Probelauf | Die Beteiligung und den Zwischenstand der Probestimmen, die nicht zählen |
+| Während ein Wahlgang läuft | Die Beteiligung: wie viele Stimmkarten verwendet sind, insgesamt und je Wahl. Kein Ergebnis dieses Wahlgangs, auch kein Zwischenstand; während der Stichwahl bleibt das Ergebnis des 1. Wahlgangs zu sehen |
 | Nach dem Auszählen | Das Ergebnis jeder Wahl mit Herleitung, die Lose, und die Codes jedes Stapels mit ihrer Verwendung |
 
 Die Seite aktualisiert sich von selbst: Wird ein Wahlgang geöffnet, beendet oder ein Los eingetragen, siehst du das ohne Neuladen.

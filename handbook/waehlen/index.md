@@ -60,7 +60,7 @@ Hörst du vorher mit „Beenden“ auf, kannst du die übrigen Wahlen später mi
 
 - Niemand kann deine Stimme dir oder deiner Stimmkarte zuordnen, auch die Wahlleitung nicht. Gespeichert wird nur, dass mit einer Karte abgestimmt wurde, nicht wie.
 - Der Code geht nicht in die Adresse, die der Server sieht, und steht in keinem Protokoll.
-- Solange gewählt wird, sieht niemand einen Zwischenstand, nur wie viele Stimmkarten verwendet sind.
+- Solange ein Wahlgang läuft, sieht niemand einen Zwischenstand, nur wie viele Stimmkarten verwendet sind. Einen Zwischenstand gibt es nur im Probelauf, dessen Stimmen nicht zählen.
 
 Wähle so, dass niemand auf dein Handy sieht, und gib deine Stimmkarte niemandem weiter: Wer die Karte hat, kann mit ihr wählen.
 
