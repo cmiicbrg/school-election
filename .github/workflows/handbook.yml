@@ -62,6 +62,20 @@ jobs:
             exit 1
           fi
 
+      # Called, the images are out: publish-image.yml calls this only after
+      # them. By hand, the tag's Release stands for them, since
+      # publish-image.yml writes it only once they are out.
+      - name: Verify the release's images came out
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --json tagName >/dev/null; then
+            echo "Refusing to publish: ${GITHUB_REF_NAME} has no Release, which publish-image.yml writes only once its images are out" >&2
+            exit 1
+          fi
+
       # The release tags the remote has now, not the checkout's: a tag
       # pushed since the checkout counts as much as the ones before.
       - name: Decide whether the handbook moves
