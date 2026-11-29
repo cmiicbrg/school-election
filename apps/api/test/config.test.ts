@@ -23,6 +23,16 @@ test('a minimal valid configuration loads with safe defaults', () => {
   assert.equal(config.port, 3000)
   assert.equal(config.logLevel, 'info')
   assert.deepEqual(config.trustProxy, ['127.0.0.0/8', '::1/128'])
+  assert.equal(config.formOfAddress, 'du')
+})
+
+test('FORM_OF_ADDRESS is du or sie, and nothing else', () => {
+  assert.equal(loadConfig({ ...valid, FORM_OF_ADDRESS: 'sie' }).formOfAddress, 'sie')
+  assert.equal(loadConfig({ ...valid, FORM_OF_ADDRESS: ' du ' }).formOfAddress, 'du')
+  assert.equal(loadConfig({ ...valid, FORM_OF_ADDRESS: '' }).formOfAddress, 'du')
+  for (const value of ['Sie', 'SIE', 'formal', 'de-formal']) {
+    assert.match(problem({ ...valid, FORM_OF_ADDRESS: value }), /FORM_OF_ADDRESS must be du or sie/, value)
+  }
 })
 
 test('PUBLIC_URL is required, and every problem is named in one message', () => {

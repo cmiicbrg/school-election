@@ -172,8 +172,9 @@ test('unknown API paths get JSON; other page paths get the web app', async (t) =
     assert.equal(page.statusCode, 200, url)
     assert.match(String(page.headers['content-type']), /text\/html/)
     assert.match(page.body, /<title>app<\/title>/)
-    // The page is told the base path, and its asset references are made absolute.
+    // The page is told the base path and the form of address, and its asset references are made absolute.
     assert.match(page.body, /<meta name="base-path" content="\/">/)
+    assert.match(page.body, /<meta name="form-of-address" content="du">/)
     assert.match(page.body, /src="\/assets\/index-abc\.js"/)
     assert.equal(page.headers['cache-control'], 'no-cache', url)
   }
@@ -199,6 +200,18 @@ test('unknown API paths get JSON; other page paths get the web app', async (t) =
   assert.equal((await app.inject({ method: 'POST', url: '/admin/x', headers: sameOrigin })).statusCode, 404)
 })
 
+test('the page says the form of address the instance is configured with, on every page path', async (t) => {
+  const { app } = await buildTestApp({ FORM_OF_ADDRESS: 'sie', WEB_DIST_DIR: fakeWebDist() })
+  t.after(() => app.close())
+  // index.html by its own name too: the page as built would say du.
+  for (const url of ['/', '/index.html', '/v', '/wahlen/42']) {
+    const page = await app.inject({ method: 'GET', url })
+    assert.equal(page.statusCode, 200, url)
+    assert.match(page.body, /<meta name="form-of-address" content="sie">/, url)
+    assert.match(page.body, /src="\/assets\/index-abc\.js"/, url)
+  }
+})
+
 test('under a base path, the app answers below it alone, and the page carries the path', async (t) => {
   const { app } = await buildTestApp({ PUBLIC_URL: `${ORIGIN}/wahl`, WEB_DIST_DIR: fakeWebDist() })
   t.after(() => app.close())
@@ -209,7 +222,7 @@ test('under a base path, the app answers below it alone, and the page carries th
     assert.equal(res.statusCode, 404, url)
     assert.deepEqual(res.json(), { error: 'not_found' }, url)
   }
-  for (const url of ['/wahl', '/wahl/', '/wahl/wahlen/42?tab=x', '/wahl/v']) {
+  for (const url of ['/wahl', '/wahl/', '/wahl/index.html', '/wahl/wahlen/42?tab=x', '/wahl/v']) {
     const page = await app.inject({ method: 'GET', url })
     assert.equal(page.statusCode, 200, url)
     assert.match(String(page.headers['content-type']), /text\/html/)

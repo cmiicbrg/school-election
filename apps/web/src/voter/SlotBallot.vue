@@ -11,6 +11,7 @@ import { computed, ref } from 'vue'
 import { fromBallot, place, pool, rankingOf, rowOf, type BallotState } from './ballot-state.ts'
 import { pictureUrl, type VoterBallot, type VoterContest } from './voter-api.ts'
 import { candidateName, movedText, pointsLabel, slotRows, yesOrNo } from './voter-rules.ts'
+import { WORDS } from '../lib/address.ts'
 
 const props = defineProps<{
   contest: VoterContest
@@ -86,10 +87,10 @@ function review(): void {
       {{ contest.title }}
     </h1>
     <p v-if="single">
-      In dieser Wahl steht eine Person zur Wahl. Stimmen Sie mit Ja oder Nein.
+      {{ WORDS.yesOrNo }}
     </p>
     <template v-else>
-      <p>Wählen Sie in jeder Zeile eine Person. Jede Person kann nur einmal gereiht werden.</p>
+      <p>{{ WORDS.rankOnePerRow }}</p>
       <p v-if="morePeopleThanRows">
         Es gibt mehr Kandidat:innen als Zeilen: Wer nicht gereiht wird, bekommt keine Punkte.
       </p>
@@ -124,7 +125,7 @@ function review(): void {
       v-if="single"
       class="choice"
     >
-      <legend>Ihre Stimme</legend>
+      <legend>{{ WORDS.yourVote }}</legend>
       <label class="option">
         <input
           v-model="choice"

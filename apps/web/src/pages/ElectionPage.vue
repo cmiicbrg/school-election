@@ -32,6 +32,7 @@ import { usePageTitle } from '../lib/page-title.ts'
 import { setupRules } from '../lib/setup-rules.ts'
 import { collapsed, marksCards, sectionOrder, STEP_LABELS, STEP_NUMBERS, stepStates, stepStatus, STEPS, useStepMarks, type Markable, type Step } from '../lib/steps.ts'
 import type { BatchSummary, Configuration, ElectionDetail, Member, Preparation } from '../lib/types.ts'
+import { WORDS } from '../lib/address.ts'
 
 const props = defineProps<{ id: string }>()
 
@@ -256,7 +257,7 @@ onUnmounted(() => {
     <div class="head">
       <div class="head-text">
         <p class="status">
-          <span :class="['chip', tone]">{{ stateLabel(election.lifecycle) }}</span><span class="visually-hidden"> · </span>Ihre Rolle: {{ ROLE_LABELS[election.role] }}<template v-if="lead && election.role !== 'owner'">
+          <span :class="['chip', tone]">{{ stateLabel(election.lifecycle) }}</span><span class="visually-hidden"> · </span>{{ WORDS.yourRole }}: {{ ROLE_LABELS[election.role] }}<template v-if="lead && election.role !== 'owner'">
             · {{ ROLE_LABELS.owner }}: {{ lead }}
           </template>
         </p>

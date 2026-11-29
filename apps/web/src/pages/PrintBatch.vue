@@ -45,7 +45,7 @@ interface BatchKeys {
 
 const MESSAGES: Record<string, string> = {
   forbidden: 'Die Codes dieses Stapels sind für Zeug:innen erst sichtbar, wenn ihr Wahlgang beendet ist.',
-  not_found: 'Diesen Stapel gibt es nicht, oder der Wahltermin ist nicht Ihrer.',
+  not_found: 'Diesen Stapel gibt es nicht, oder der Zugriff darauf fehlt.',
 }
 
 const election = ref<ElectionDetail>()

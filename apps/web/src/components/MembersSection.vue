@@ -8,7 +8,7 @@
 // has signed in, and becomes a co-admin. Removing a member and handing
 // over the lead ask first, in place, and a toast confirms each. Each
 // member is a row with their initials, their role as a badge, and
-// "(Sie)" beside the caller.
+// the caller's own row marked as such.
 
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import LineIcon from './LineIcon.vue'
@@ -20,6 +20,7 @@ import { initials, ownMember } from '../lib/people.ts'
 import { session } from '../lib/session.ts'
 import { notify } from '../lib/toast.ts'
 import type { Member } from '../lib/types.ts'
+import { WORDS } from '../lib/address.ts'
 
 const props = defineProps<{
   electionId: string
@@ -56,7 +57,7 @@ const address = `${BASE_URL}/`
 watch(() => props.coAdmins, (coAdmins) => {
   if (!coAdmins) role.value = 'witness'
 })
-/** The caller's own row, marked "(Sie)". */
+/** The caller's own row, marked as such. */
 const own = computed(() => (session.value ? ownMember(props.members, props.callerRole, session.value.displayName) : undefined))
 
 /** Under a member's name: whether they have signed in, and the address they were invited by. */
@@ -132,7 +133,7 @@ async function handOver(member: Member): Promise<void> {
   hint.value = null
   try {
     await apiPost(`/api/elections/${props.electionId}/lead`, { memberId: member.id })
-    notify(`Wahlleitung an ${nameOf(member)} übergeben. Sie sind jetzt Co-Admin.`)
+    notify(WORDS.leadTransferred(nameOf(member)))
     emit('changed')
   } catch (err) {
     error.value = errorMessage(err)
@@ -165,7 +166,7 @@ function nameOf(member: Member): string {
           <span class="name">{{ nameOf(member) }}<span
             v-if="own?.id === member.id"
             class="muted"
-          > (Sie)</span></span>
+          >{{ ` ${WORDS.self}` }}</span></span>
           <span
             v-if="details(member)"
             class="details muted"
@@ -205,7 +206,7 @@ function nameOf(member: Member): string {
           :aria-label="`Übergabe bestätigen: ${nameOf(member)}`"
           :data-confirm="`lead:${member.id}`"
         >
-          <span>Wahlleitung an {{ nameOf(member) }} übergeben? Sie werden Co-Admin; das Ergebnis feststellen, den Wahltermin löschen und Co-Admins verwalten kann dann nur noch {{ nameOf(member) }}.</span>
+          <span>{{ WORDS.leadQuestion(nameOf(member)) }}</span>
           <button
             type="button"
             :disabled="busy"
@@ -310,7 +311,7 @@ function nameOf(member: Member): string {
         <LineIcon name="info" />
         <span>
           Mitglieder können bis zur Feststellung des Ergebnisses eingeladen und entfernt werden.
-          Es wird keine E-Mail verschickt: Teilen Sie der eingeladenen Person die Adresse <code>{{ address }}</code> selbst mit.
+          {{ WORDS.inviteNoMail }} <code>{{ address }}</code> selbst mit.
         </span>
       </p>
     </form>

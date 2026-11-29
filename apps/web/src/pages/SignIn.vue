@@ -12,6 +12,7 @@ import { loginUrl, ownPath } from '../lib/api-rules.ts'
 import { withBase, withoutBase } from '../lib/base.ts'
 import { usePageTitle } from '../lib/page-title.ts'
 import { session } from '../lib/session.ts'
+import { WORDS } from '../lib/address.ts'
 
 const route = useRoute()
 const router = useRouter()
@@ -26,13 +27,13 @@ watch([session, returnTo], ([who, to]) => {
 
 <template>
   <h1>Anmeldung</h1>
-  <p>Melden Sie sich mit Ihrem Schulkonto an. Zeug:innen melden sich mit dem Konto an, an das die Einladung ging.</p>
+  <p>{{ WORDS.signInPrompt }} Zeug:innen melden sich mit dem Konto an, an das die Einladung ging.</p>
   <a
     class="button"
     :href="target"
   >Anmelden</a>
   <p class="voting">
-    Sie möchten wählen? Dafür ist keine Anmeldung nötig.
+    {{ WORDS.signInVoter }} Dafür ist keine Anmeldung nötig.
     <RouterLink to="/v">
       Zur Stimmabgabe
     </RouterLink>

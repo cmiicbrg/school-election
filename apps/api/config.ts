@@ -27,6 +27,8 @@ export interface Config {
   /** Addresses and CIDRs of the proxies whose X-Forwarded-* headers count. */
   trustProxy: string[]
   logLevel: LogLevel
+  /** Whether the app says du or Sie to the people who read it: one form for the whole instance, the school's. */
+  formOfAddress: FormOfAddress
   webDistDir: string
   /** Runtime connection, as the unprivileged role, password included. */
   databaseUrl: string
@@ -65,6 +67,8 @@ export interface MigrationConfig {
 
 export type LogLevel = 'error' | 'warn' | 'info' | 'debug' | 'trace'
 
+export type FormOfAddress = 'du' | 'sie'
+
 export class ConfigError extends Error {
   override name = 'ConfigError'
 }
@@ -98,6 +102,7 @@ export function loadConfig(env: Env): Config {
     basePath: publicUrl?.basePath ?? '',
     trustProxy: check(() => parseTrustProxy(env.TRUST_PROXY), []),
     logLevel: check(() => parseLogLevel(env.LOG_LEVEL, local), 'info'),
+    formOfAddress: check(() => parseFormOfAddress(env.FORM_OF_ADDRESS), 'du'),
     webDistDir: env.WEB_DIST_DIR?.trim() || path.resolve(here, '..', 'web', 'dist'),
     databaseUrl: check(() => databaseUrl(env, 'DATABASE_URL', 'DATABASE_PASSWORD'), ''),
     entra: {
@@ -307,6 +312,16 @@ function parseLogLevel(raw: string | undefined, local: boolean): LogLevel {
     throw new ConfigError(`LOG_LEVEL=${value} is allowed only with a loopback PUBLIC_URL and HOST`)
   }
   throw new ConfigError(`LOG_LEVEL must be info, warn or error, got ${value}`)
+}
+
+// The form the web app addresses its readers in, named in the page the
+// server sends (lib/web-index.ts). du unless the school says Sie; a value
+// that is neither stops the start, rather than leaving the school with a
+// form it did not choose.
+function parseFormOfAddress(raw: string | undefined): FormOfAddress {
+  const value = raw?.trim() || 'du'
+  if (value === 'du' || value === 'sie') return value
+  throw new ConfigError(`FORM_OF_ADDRESS must be du or sie, got ${value.slice(0, 80)}`)
 }
 
 // DEBUG switches on the `debug` package that some dependencies log through,

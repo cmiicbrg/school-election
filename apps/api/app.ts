@@ -115,8 +115,8 @@ export async function buildApp(config: Config, options: AppOptions): Promise<Fas
   })
 
   const webDist = existsSync(config.webDistDir) ? config.webDistDir : undefined
-  // The page every page path gets, told the base path (lib/web-index.ts).
-  const webIndex = webDist === undefined ? undefined : await loadWebIndex(webDist, config.basePath)
+  // The page every page path gets, told the base path and the form of address (lib/web-index.ts).
+  const webIndex = webDist === undefined ? undefined : await loadWebIndex(webDist, config.basePath, config.formOfAddress)
   // Hooks before routes: a plugin context inherits only the hooks that
   // exist when it is registered, and the sign-in routes are one.
   applyHardening(app, config, { webIndex })
@@ -158,13 +158,15 @@ export async function buildApp(config: Config, options: AppOptions): Promise<Fas
   })
 
   if (webDist && webIndex !== undefined) {
-    // The app's start page, with and without the trailing slash; every
-    // other page path gets the same page from the not-found handler
-    // (plugins/hardening.ts). The static plugin serves the build's files
-    // alone: its own index handling would send the page as built, not
-    // told its base path.
+    // The app's start page, with and without the trailing slash, and the
+    // page's own file name; every other page path gets the same page from
+    // the not-found handler (plugins/hardening.ts). The static plugin
+    // serves the build's other files alone: its own index handling, or
+    // index.html as a file, would send the page as built, not told its
+    // base path and form of address.
     const page = (_request: FastifyRequest, reply: FastifyReply) => sendWebIndex(reply, webIndex)
     app.get(`${config.basePath}/`, page)
+    app.get(`${config.basePath}/index.html`, page)
     if (config.basePath !== '') app.get(config.basePath, page)
     await app.register(fastifyStatic, {
       root: webDist,

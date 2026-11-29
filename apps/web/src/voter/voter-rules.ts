@@ -5,12 +5,13 @@
 
 import { activeSlots, formatKey, normalizeKey, offersNo, parseKey, RULESETS, type Contest, type KeyProblem, type RoundKind } from '@school-election/election-core'
 import { VoterError, type VoterCandidate, type VoterContest } from './voter-api.ts'
+import { WORDS } from '../lib/address.ts'
 
 /** What is wrong with a code as typed, before it is sent: the API would say the same. */
 export const KEY_HINTS: Readonly<Record<KeyProblem, string>> = {
-  length: 'Der Code hat 20 Zeichen. Bitte vergleichen Sie Ihre Eingabe mit der Stimmkarte.',
-  symbol: 'Ein Zeichen kommt in Codes nicht vor: Ein Code hat Ziffern und Buchstaben, aber kein U. Bitte vergleichen Sie Ihre Eingabe mit der Stimmkarte.',
-  check: 'Da ist ein Tippfehler. Bitte vergleichen Sie Ihre Eingabe mit der Stimmkarte.',
+  length: 'Der Code hat 20 Zeichen. Bitte die Eingabe mit der Stimmkarte vergleichen.',
+  symbol: 'Ein Zeichen kommt in Codes nicht vor: Ein Code hat Ziffern und Buchstaben, aber kein U. Bitte die Eingabe mit der Stimmkarte vergleichen.',
+  check: 'Da ist ein Tippfehler. Bitte die Eingabe mit der Stimmkarte vergleichen.',
 }
 
 /** The problem with what was typed, as a sentence, or null for a well-formed code. */
@@ -24,22 +25,22 @@ export function groupedKey(input: string): string {
   return formatKey(normalizeKey(input))
 }
 
-export const GENERAL_MESSAGE = 'Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.'
+export const GENERAL_MESSAGE = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'
 
-const NOT_BEGUN = 'Die Stimmabgabe hat noch nicht begonnen. Bitte versuchen Sie es später noch einmal.'
+const NOT_BEGUN = 'Die Stimmabgabe hat noch nicht begonnen. Bitte später noch einmal versuchen.'
 
 /** A sentence for every refusal of the voter API, by its code. */
 export const VOTER_MESSAGES: Readonly<Record<string, string>> = {
-  unknown_key: 'Diesen Code gibt es nicht. Bitte vergleichen Sie Ihre Eingabe mit der Stimmkarte.',
+  unknown_key: 'Diesen Code gibt es nicht. Bitte die Eingabe mit der Stimmkarte vergleichen.',
   invalid_key: KEY_HINTS.check,
   round_planned: NOT_BEGUN,
   round_closed: 'Die Stimmabgabe ist beendet. Es können keine Stimmen mehr abgegeben werden.',
-  rate_limited: 'Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es dann noch einmal.',
-  no_session: 'Ihre Zeit ist abgelaufen. Bitte geben Sie den Code noch einmal ein.',
+  rate_limited: 'Zu viele Versuche. Bitte einen Moment warten und dann noch einmal versuchen.',
+  no_session: 'Die Zeit ist abgelaufen. Bitte den Code noch einmal eingeben.',
   already_voted: 'In dieser Wahl wurde mit diesem Code schon abgestimmt.',
   not_entitled: 'Mit diesem Code kann in dieser Wahl nicht abgestimmt werden.',
-  invalid_ballot: 'Der Stimmzettel wurde nicht angenommen. Bitte prüfen Sie Ihre Auswahl noch einmal.',
-  cross_site_request: 'Die Anfrage kam nicht von dieser Seite. Bitte öffnen Sie die Seite neu.',
+  invalid_ballot: 'Der Stimmzettel wurde nicht angenommen. Bitte die Auswahl noch einmal prüfen.',
+  cross_site_request: 'Die Anfrage kam nicht von dieser Seite. Bitte die Seite neu öffnen.',
   internal_error: GENERAL_MESSAGE,
   request_failed: GENERAL_MESSAGE,
 }
@@ -53,7 +54,7 @@ export const WRONG_ROUND: Readonly<Record<RoundKind, Readonly<Record<NotNow, str
     round_closed: 'Der 1. Wahlgang ist beendet; diese Stimmkarte gilt nicht mehr. Für eine Stichwahl gibt es eigene Stimmkarten.',
   },
   runoff: {
-    round_planned: 'Das ist eine Stichwahl-Stimmkarte. Sie gilt erst, wenn die Stichwahl beginnt.',
+    round_planned: 'Das ist eine Stichwahl-Stimmkarte; sie gilt erst, wenn die Stichwahl beginnt.',
     round_closed: 'Die Stichwahl ist beendet. Es können keine Stimmen mehr abgegeben werden.',
   },
 }
@@ -104,7 +105,7 @@ export function candidateName(candidate: Pick<VoterCandidate, 'surname' | 'given
 
 /** "Noch 2 Wahlen offen.", "Noch 1 Wahl offen.", or that everything is cast. */
 export function remainingText(remaining: number): string {
-  if (remaining === 0) return 'Sie haben in allen Wahlen abgestimmt.'
+  if (remaining === 0) return WORDS.allVoted
   return remaining === 1 ? 'Noch 1 Wahl offen.' : `Noch ${remaining} Wahlen offen.`
 }
 

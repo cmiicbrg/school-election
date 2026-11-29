@@ -29,7 +29,7 @@ const list = (page: Page) => members(page).getByRole('list', { name: 'Mitglieder
 const row = (page: Page, text: string) => list(page).getByRole('listitem').filter({ hasText: text })
 
 test('die Wahlleitung lädt einen Co-Admin und eine Zeugin ein', async () => {
-  await expect(row(anna, 'Anna Lehrerin')).toContainText('Anna Lehrerin (Sie)')
+  await expect(row(anna, 'Anna Lehrerin')).toContainText('Anna Lehrerin (du)')
   await expect(row(anna, 'Anna Lehrerin')).toContainText('Wahlleitung')
   for (const [person, role] of [[CARLA, 'admin'], [WANDA, 'witness']] as const) {
     await anna.getByLabel('Schul-E-Mail-Adresse').fill(person.email ?? '')
@@ -51,7 +51,7 @@ test('die Wahlleitung lädt einen Co-Admin und eine Zeugin ein', async () => {
 test('die Zeugin meldet sich an, sieht die Wahl ohne Bedienelemente, und steht bei der Wahlleitung als angemeldet', async ({ browser }) => {
   const wanda = await (await browser.newContext()).newPage()
   await openAs(wanda, WANDA, `/wahlen/${electionId()}`)
-  await expect(wanda.getByText(/Ihre Rolle: Zeug:in · Wahlleitung: Anna Lehrerin$/)).toBeVisible()
+  await expect(wanda.getByText(/Deine Rolle: Zeug:in · Wahlleitung: Anna Lehrerin$/)).toBeVisible()
   await expect(wanda.getByRole('region', { name: 'Einrichten' })).toBeVisible()
   await expect(wanda.getByRole('button', { name: 'Kandidat:in hinzufügen' })).toHaveCount(0)
   await expect(wanda.getByRole('button', { name: 'Einladen' })).toHaveCount(0)
@@ -65,14 +65,14 @@ test('die Zeugin meldet sich an, sieht die Wahl ohne Bedienelemente, und steht b
   await expect(wanda.getByRole('rowheader', { name: '1A', exact: true })).toBeVisible()
   await expect(wanda.getByRole('region', { name: 'Einrichten' }).getByRole('checkbox')).toHaveCount(0)
   await expect(wanda.getByRole('region', { name: 'Einrichten' }).getByRole('textbox')).toHaveCount(0)
-  await expect(row(wanda, 'Wanda Zeugin')).toContainText('Wanda Zeugin (Sie)')
+  await expect(row(wanda, 'Wanda Zeugin')).toContainText('Wanda Zeugin (du)')
   await shot(wanda, '07-zeugin-sicht')
   await wanda.context().close()
 
   await anna.reload()
   await expect(row(anna, 'Wanda Zeugin')).toContainText('angemeldet · wanda.zeugin@schule.example.org')
   await expect(row(anna, 'Wanda Zeugin')).toContainText('Zeug:in')
-  await expect(row(anna, 'Wanda Zeugin')).not.toContainText('(Sie)')
+  await expect(row(anna, 'Wanda Zeugin')).not.toContainText('(du)')
 })
 
 test('Entfernen fragt zuerst; abgebrochen bleibt, wer eingeladen ist', async () => {
@@ -90,7 +90,7 @@ test('Entfernen fragt zuerst; abgebrochen bleibt, wer eingeladen ist', async () 
 test('der Co-Admin meldet sich an, darf einrichten und Zeug:innen einladen, aber keine Co-Admins', async ({ browser }) => {
   const carla = await (await browser.newContext()).newPage()
   await openAs(carla, CARLA, `/wahlen/${electionId()}`)
-  await expect(carla.getByText(/Ihre Rolle: Co-Admin · Wahlleitung: Anna Lehrerin$/)).toBeVisible()
+  await expect(carla.getByText(/Deine Rolle: Co-Admin · Wahlleitung: Anna Lehrerin$/)).toBeVisible()
   await expect(carla.getByRole('button', { name: 'Kandidat:in hinzufügen' }).first()).toBeVisible()
   const form = members(carla).getByRole('form', { name: 'Einladen' })
   await expect(form.getByRole('button', { name: 'Einladen' })).toBeVisible()
@@ -106,17 +106,17 @@ test('die Wahlleitung geht an den angemeldeten Co-Admin und wieder zurück; die 
   await expect(list(anna).getByRole('button', { name: /^Wahlleitung übergeben: / })).toHaveCount(1)
   await handOver.click()
   const asked = list(anna).getByRole('group', { name: 'Übergabe bestätigen: Carla Kollegin' })
-  await expect(asked).toContainText('Wahlleitung an Carla Kollegin übergeben? Sie werden Co-Admin; das Ergebnis feststellen, den Wahltermin löschen und Co-Admins verwalten kann dann nur noch Carla Kollegin.')
+  await expect(asked).toContainText('Wahlleitung an Carla Kollegin übergeben? Du wirst Co-Admin; das Ergebnis feststellen, den Wahltermin löschen und Co-Admins verwalten kann dann nur noch Carla Kollegin.')
   await expect(asked.getByRole('button', { name: 'Abbrechen' })).toBeFocused()
   await shot(anna, '07b-wahlleitung-uebergeben')
   // Co-Admin chosen in the form, then the lead handed over: the form invites witnesses.
   await members(anna).getByLabel('Rolle').selectOption('admin')
   await asked.getByRole('button', { name: 'Ja, übergeben' }).click()
-  await expect(anna.getByRole('status').filter({ hasText: 'Wahlleitung an Carla Kollegin übergeben. Sie sind jetzt Co-Admin.' })).toBeVisible()
-  await expect(anna.getByText(/Ihre Rolle: Co-Admin · Wahlleitung: Carla Kollegin$/)).toBeVisible()
+  await expect(anna.getByRole('status').filter({ hasText: 'Wahlleitung an Carla Kollegin übergeben. Du bist jetzt Co-Admin.' })).toBeVisible()
+  await expect(anna.getByText(/Deine Rolle: Co-Admin · Wahlleitung: Carla Kollegin$/)).toBeVisible()
   await expect(row(anna, 'Carla Kollegin')).toContainText('Wahlleitung')
   // Anna is a co-admin now, and still herself.
-  await expect(row(anna, 'Anna Lehrerin')).toContainText('Anna Lehrerin (Sie)')
+  await expect(row(anna, 'Anna Lehrerin')).toContainText('Anna Lehrerin (du)')
   await expect(row(anna, 'Anna Lehrerin')).toContainText('Co-Admin')
   await expect(row(anna, 'Anna Lehrerin')).toContainText('angemeldet')
   await expect(members(anna).getByRole('combobox', { name: 'Rolle' }).getByRole('option')).toHaveText(['Zeug:in'])
@@ -125,14 +125,14 @@ test('die Wahlleitung geht an den angemeldeten Co-Admin und wieder zurück; die 
 
   const carla = await (await browser.newContext()).newPage()
   await openAs(carla, CARLA, `/wahlen/${electionId()}`)
-  await expect(carla.getByText(/^Entwurf · Ihre Rolle: Wahlleitung$/)).toBeVisible()
+  await expect(carla.getByText(/^Entwurf · Deine Rolle: Wahlleitung$/)).toBeVisible()
   await list(carla).getByRole('button', { name: 'Wahlleitung übergeben: Anna Lehrerin' }).click()
   await list(carla).getByRole('group', { name: 'Übergabe bestätigen: Anna Lehrerin' }).getByRole('button', { name: 'Ja, übergeben' }).click()
-  await expect(carla.getByText(/Ihre Rolle: Co-Admin · Wahlleitung: Anna Lehrerin$/)).toBeVisible()
+  await expect(carla.getByText(/Deine Rolle: Co-Admin · Wahlleitung: Anna Lehrerin$/)).toBeVisible()
   await carla.context().close()
 
   await anna.reload()
-  await expect(anna.getByText(/^Entwurf · Ihre Rolle: Wahlleitung$/)).toBeVisible()
+  await expect(anna.getByText(/^Entwurf · Deine Rolle: Wahlleitung$/)).toBeVisible()
   await expect(row(anna, 'Carla Kollegin')).toContainText('Co-Admin')
   await expect(row(anna, 'Carla Kollegin')).toContainText('angemeldet')
 })

@@ -57,7 +57,7 @@ test('eine neue Wahl aus der Vorlage Schulsprecherwahl', async () => {
   await page.getByRole('button', { name: 'Wahltermin anlegen' }).click()
   await expect(page).toHaveURL(/\/wahlen\/[0-9a-f-]{36}$/)
   await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible()
-  await expect(page.getByText(/^Entwurf · Ihre Rolle: Wahlleitung/)).toBeVisible()
+  await expect(page.getByText(/^Entwurf · Deine Rolle: Wahlleitung/)).toBeVisible()
   await expect(page).toHaveTitle(`${TITLE} – Schulwahl`)
   await expect(contest(SCHOOL)).toBeVisible()
   remember({ electionId: page.url().split('/').pop(), title: TITLE })

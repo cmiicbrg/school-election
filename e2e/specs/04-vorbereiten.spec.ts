@@ -53,7 +53,7 @@ test('die Adresse der Stimmabgabe lässt sich kopieren; wo der Browser das nicht
 
 test('Vorbereiten legt den Aufbau fest; Namen bleiben änderbar', async () => {
   await page.getByRole('button', { name: 'Vorbereiten', exact: true }).click()
-  await expect(page.getByText(/^Vorbereitet · Ihre Rolle/)).toBeVisible()
+  await expect(page.getByText(/^Vorbereitet · Deine Rolle/)).toBeVisible()
   await expect(page.getByRole('status').filter({ hasText: 'Der Wahltermin ist vorbereitet: Jetzt können Stimmkarten erzeugt werden.' })).toBeVisible()
   // Setup, members and preparing are done: each collapses to what it holds, and the cards are the step now.
   const steps = page.getByRole('navigation', { name: 'Schritte' })
@@ -90,10 +90,10 @@ test('zurück zum Entwurf und wieder vorbereiten; ein Neuladen, das scheitert, l
   const offline = page.getByRole('status').filter({ hasText: 'Verbindung unterbrochen – neuer Versuch …' })
   await expect(offline).toBeVisible()
   await expect(page.getByRole('heading', { level: 1, name: 'Schulsprecherwahl 2026/27' })).toBeVisible()
-  await expect(page.getByText(/^Entwurf · Ihre Rolle/)).toBeVisible()
+  await expect(page.getByText(/^Entwurf · Deine Rolle/)).toBeVisible()
   await expect(offline).toHaveCount(0)
   await expect(page.getByRole('status').filter({ hasText: 'Zurück zum Entwurf: Aufbau und Zuordnung lassen sich wieder ändern.' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Wahl hinzufügen' })).toBeVisible()
   await page.getByRole('button', { name: 'Vorbereiten', exact: true }).click()
-  await expect(page.getByText(/^Vorbereitet · Ihre Rolle/)).toBeVisible()
+  await expect(page.getByText(/^Vorbereitet · Deine Rolle/)).toBeVisible()
 })

@@ -10,6 +10,7 @@ import { ROLE_LABELS, STATE_LABELS } from '../lib/labels.ts'
 import { usePageTitle } from '../lib/page-title.ts'
 import { isTeacher } from '../lib/session.ts'
 import type { ElectionSummary } from '../lib/types.ts'
+import { WORDS } from '../lib/address.ts'
 
 const elections = ref<ElectionSummary[]>()
 usePageTitle(() => 'Meine Wahltermine')
@@ -63,6 +64,6 @@ onMounted(async () => {
     v-else-if="elections"
     class="muted"
   >
-    Sie sind noch bei keinem Wahltermin Mitglied.
+    {{ WORDS.noElections }}
   </p>
 </template>
