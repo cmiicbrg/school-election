@@ -103,7 +103,9 @@ test('vier Stimmkarten der 1A wählen am Handy; die Beteiligung steigt von selbs
   const school = [[PAULA, QUIRIN, RENATE], [PAULA, RENATE, QUIRIN], [QUIRIN, RENATE, PAULA], [RENATE, QUIRIN, PAULA]]
   const klass = [[MAX, LENA], [MAX, LENA], [MAX, LENA], [LENA, MAX]]
   for (const [index, ranking] of school.entries()) {
-    await voteOnPhone(phone, key(index), [{ contest: CLASS_1A, ranking: klass[index] ?? [] }, { contest: SCHOOL, ranking }])
+    // The first card's list of Wahlen is the handbook's: a real Wahlgang, without the Probelauf's note.
+    const atList = index === 0 ? (page: Page) => picture(page, 'handy-wahlen', page.getByRole('main'), { pad: 0 }) : undefined
+    await voteOnPhone(phone, key(index), [{ contest: CLASS_1A, ranking: klass[index] ?? [] }, { contest: SCHOOL, ranking }], atList)
   }
   await expect(run(anna).getByTestId('turnout')).toContainText('4 von 25 Stimmkarten des 1. Wahlgangs verwendet')
   const perContest = run(anna).getByRole('list', { name: 'Beteiligung je Wahl' })
@@ -118,6 +120,7 @@ test('vier Stimmkarten der 1A wählen am Handy; die Beteiligung steigt von selbs
   await expect(run(wanda).getByRole('button')).toHaveCount(0)
   await expect(results(wanda)).toHaveCount(0)
   expect((await apiGet(wanda, `/api/elections/${electionId()}/result`)).status).toBe(409)
+  await picture(wanda, 'zeugin-beteiligung', run(wanda))
 })
 
 test('die Wahl schließen: der Dialog, die Versiegelung, das Ergebnis in Worten; die Stichwahl wartet auf ein Los', async () => {
@@ -164,6 +167,7 @@ test('die Zeugin sieht das Los ohne Formular; die Wahlleitung trägt die Ziehung
   const theirs = contestResult(wanda, SCHOOL)
   await expect(theirs.getByTestId('lot-runoff-entry')).toContainText('sind gleichauf')
   await expect(theirs.getByRole('form')).toHaveCount(0)
+  await picture(wanda, 'zeugin-los', theirs)
 
   const form = contestResult(anna, SCHOOL).getByRole('form', { name: `Losentscheid eintragen: ${SCHOOL} (Stichwahl)` })
   await form.getByLabel('1. gezogen').selectOption({ label: RENATE })

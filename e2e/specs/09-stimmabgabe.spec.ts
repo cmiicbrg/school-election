@@ -120,6 +120,7 @@ test('der Stimmzettel für Schulsprecher/in: drei Zeilen mit 6, 5 und 4 Punkten,
   await row('5 Punkte · 1. Stellvertretung Schulsprecher/in').selectOption({ label: 'Renate Wagner' })
   await row('4 Punkte · 2. Stellvertretung Schulsprecher/in').selectOption({ label: 'Quirin Huber-Mayer' })
   await shot(page, '20-handy-stimmzettel')
+  await picture(page, 'handy-stimmzettel', page.getByRole('main'), { pad: 0 })
 
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByRole('heading', { name: `Prüfen: ${SCHOOL}` })).toBeFocused()
@@ -131,6 +132,7 @@ test('der Stimmzettel für Schulsprecher/in: drei Zeilen mit 6, 5 und 4 Punkten,
   await expect(page.getByRole('status')).toHaveText('Gültige Stimme.')
   await expect(page.getByText('Nach dem Abgeben lässt sich die Stimme nicht mehr ändern.')).toBeVisible()
   await shot(page, '21-handy-pruefen')
+  await picture(page, 'handy-pruefen', page.getByRole('main'), { pad: 0 })
   await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Schulsprecherwahl 2026/27' })).toBeFocused()
   await expect(contests().filter({ hasText: SCHOOL })).toContainText('abgegeben')
@@ -153,11 +155,13 @@ test('der Klassensprecher-Stimmzettel mit einer leeren Zeile: ungültig, nur mit
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await page.getByRole('checkbox', { name: 'Ich gebe meine Stimme absichtlich ungültig ab.' }).check()
   await shot(page, '22-handy-ungueltig')
+  await picture(page, 'handy-ungueltig', page.getByRole('main'), { pad: 0 })
   await page.getByRole('button', { name: 'Ungültig abgeben' }).click()
   await expect(page.getByRole('heading', { name: 'Danke!' })).toBeFocused()
   await expect(page.getByText('Deine Stimmen sind abgegeben.')).toBeVisible()
   await expect(page.getByText('Diese Stimmkarte ist damit verbraucht. Die Seite kann jetzt geschlossen werden.')).toBeVisible()
   await shot(page, '23-handy-fertig')
+  await picture(page, 'handy-fertig', page.getByRole('main'), { pad: 0 })
   expect((await phone.cookies()).map((cookie) => cookie.name)).not.toContain('__Secure-voter-session')
   expect(requested.filter((url) => url.includes(firstKey()))).toEqual([])
 
@@ -182,6 +186,7 @@ test('derselbe Code getippt: Tippfehler werden vor dem Senden erkannt, die Karte
   await expect(typed.getByLabel('Code')).toBeFocused()
   await expect(typed.getByLabel('Code')).toHaveAccessibleDescription(/Der Code steht auf der Stimmkarte unter dem QR-Code: 20 Zeichen in Gruppen zu vier\./)
   await shot(typed, '18-handy-code')
+  await picture(typed, 'handy-code', typed.getByRole('main'), { pad: 0 })
   const key = firstKey()
 
   await typed.getByLabel('Code').fill(key.slice(0, 19))
@@ -208,6 +213,7 @@ test('derselbe Code getippt: Tippfehler werden vor dem Senden erkannt, die Karte
   await expect(typed.getByRole('heading', { name: 'Schon abgestimmt' })).toBeFocused()
   await expect(typed.getByText('Mit dieser Stimmkarte wurde in allen Wahlen schon abgestimmt.')).toBeVisible()
   await expect(typed.getByRole('list', { name: 'Wahlen' })).toHaveCount(0)
+  await picture(typed, 'handy-schon-abgestimmt', typed.getByRole('main'), { pad: 0 })
   // "Anderen Code eingeben" that does not reach the server leaves the page as it is: the cookie is still there.
   await other.route('**/api/voter/session/end', (route) => route.abort())
   expectFailure(new URL(`${BASE_PATH}/api/voter/session/end`, typed.url()).toString())
