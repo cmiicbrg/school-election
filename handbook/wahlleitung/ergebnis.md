@@ -4,15 +4,16 @@ Nach dem Auszählen zeigt jede Wahl ihr Ergebnis mit seiner Herleitung. Braucht 
 
 ## Das Ergebnis einer Wahl
 
-Nach dem 1. Wahlgang steht im Schritt Ergebnis jede Wahl mit den ersten Stellen jeder Kandidat:in und dem, was daraus folgt:
+Nach dem 1. Wahlgang steht im Schritt Ergebnis jede Wahl mit den ersten Stellen jeder Kandidat:in und dem, was daraus folgt. Eine Wahl mit Reihungen, etwa Schulsprecher/in oder Klassensprecher/in, endet so:
 
 - **Gewählt**: Wer mehr als die Hälfte der ersten Stellen der gültigen Stimmen hat, ist gewählt. Die weiteren Positionen, etwa die Stellvertretungen, folgen aus den Punkten des 1. Wahlgangs.
 - **Stichwahl**: Hat niemand diese Mehrheit, kommen zwei Kandidat:innen in die Stichwahl, nach ersten Stellen und bei Gleichstand nach Punkten.
 - **Losentscheid erforderlich**: Sind Kandidat:innen auch nach Punkten gleichauf, entscheidet ein Los, wer weiterkommt oder welche Position wer bekommt.
-
 - **Die Wahlkommission entscheidet**: Gibt es keine gültige Stimme, oder bekommt die einzige Kandidat:in einer Wahl nicht mehr als die Hälfte Ja, nennt Schulwahl niemanden.
 
 Ungültige Stimmen, also Stimmzettel mit leeren Plätzen, zählen für niemanden und nicht zur Mehrheit.
+
+Eine **Anonyme Abstimmung** hat weder Stichwahl noch Los: Es gilt die Option mit den meisten gültigen Stimmen. Gibt es nur eine Option, braucht sie mehr als die Hälfte Ja. Haben mehrere Optionen gleich viele Stimmen und mehr als alle anderen, oder gibt es keine gültige Stimme, entscheidet die Wahlkommission.
 
 ## Ein Los eintragen
 
