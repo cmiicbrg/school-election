@@ -12,7 +12,7 @@ import { apiGet } from '../support/api.ts'
 import { expectFailure, refused } from '../support/console.ts'
 import { batchId, electionId, journey } from '../support/journey.ts'
 import { ANNA } from '../support/personas.ts'
-import { shot } from '../support/screenshot.ts'
+import { picture, shot } from '../support/screenshot.ts'
 import { at, BASE_PATH, urlOf } from '../support/base.ts'
 import { openAs } from '../support/sign-in.ts'
 
@@ -167,6 +167,7 @@ test('der Klassensprecher-Stimmzettel mit einer leeren Zeile: ungültig, nur mit
   const interim = probe().getByRole('list', { name: 'Zwischenstand' })
   await expect(interim).toContainText(`${CLASS_1A}: 1 Stimme, davon 1 ungültig.`)
   await expect(interim).toContainText(`${SCHOOL}: 1 Stimme. Erste Stellen: Paula Berger 1, Quirin Huber-Mayer 0, Renate Wagner 0.`)
+  await picture(anna, 'probelauf', probe())
 })
 
 test('derselbe Code getippt: Tippfehler werden vor dem Senden erkannt, die Karte eines ersetzten Stapels abgewiesen, ein verbrauchter Code sagt, dass mit ihm schon abgestimmt wurde', async ({ browser }) => {

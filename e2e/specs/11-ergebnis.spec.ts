@@ -8,7 +8,7 @@ import { expect, test } from '../support/test.ts'
 import { apiGet } from '../support/api.ts'
 import { electionId } from '../support/journey.ts'
 import { WANDA } from '../support/personas.ts'
-import { shot } from '../support/screenshot.ts'
+import { picture, shot } from '../support/screenshot.ts'
 import { urlOf } from '../support/base.ts'
 import { openAs } from '../support/sign-in.ts'
 
@@ -82,6 +82,7 @@ test('das Ergebnis: die Zahlen jeder Runde als Tabelle, die Herleitung Schritt f
   ])
   await expect(klass).toContainText('Gewählt.')
   await shot(wanda, '35-ergebnis-herleitung')
+  await picture(wanda, 'herleitung', [wanda.getByRole('heading', { level: 1 }), article(CLASS_1A)])
 })
 
 test('das Protokoll: die Kette ist vollständig, jeder Eintrag ein Satz mit Person und Zeit, vom Anlegen bis zum Export', async () => {
@@ -105,6 +106,7 @@ test('das Protokoll: die Kette ist vollständig, jeder Eintrag ein Satz mit Pers
   await expect(entries.filter({ hasText: /Ergebnis ausgezählt: „Schulsprecher\/in“, Stichwahl, 3 Stimmen: Losentscheid erforderlich\. Prüfsumme der Auszählung: [0-9a-f]{64}\./ })).toHaveCount(1)
   await expect(entries.filter({ hasText: /Ergebnis ausgezählt: „Klassensprecher\/in 1A“, 1\. Wahlgang, 4 Stimmen: entschieden\./ })).toHaveCount(1)
   await shot(wanda, '36-protokoll')
+  await picture(wanda, 'protokoll', [wanda.getByRole('heading', { level: 1 }), wanda.getByRole('list', { name: 'Protokoll' })])
 })
 
 test('die Hilfe zum Wahltag, über den Link der Wahl', async () => {
