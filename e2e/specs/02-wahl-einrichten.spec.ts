@@ -11,7 +11,7 @@ import { refused } from '../support/console.ts'
 import { electionId, remember } from '../support/journey.ts'
 import { ANNA } from '../support/personas.ts'
 import { photo } from '../support/picture.ts'
-import { shot } from '../support/screenshot.ts'
+import { picture, shot } from '../support/screenshot.ts'
 import { openAs } from '../support/sign-in.ts'
 
 test.describe.configure({ mode: 'serial' })
@@ -54,6 +54,7 @@ test('eine neue Wahl aus der Vorlage Schulsprecherwahl', async () => {
   await page.getByLabel('Beschreibung (optional)').fill('Wahl am 5. Oktober im Festsaal')
   await page.getByRole('radio', { name: 'Schulsprecherwahl', exact: true }).check()
   await shot(page, '03-neue-wahl')
+  await picture(page, 'neuer-wahltermin', page.getByRole('main'), { pad: 0 })
   await page.getByRole('button', { name: 'Wahltermin anlegen' }).click()
   await expect(page).toHaveURL(/\/wahlen\/[0-9a-f-]{36}$/)
   await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible()
@@ -85,6 +86,7 @@ test('Kandidat:innen, in der Reihenfolge des Stimmzettels, eine mit Foto', async
   const stored = configuration.contests.find((c) => c.title === SCHOOL)?.candidates.find((c) => c.surname === 'Berger')
   expect(stored?.picture).toMatch(/\/picture\/[0-9a-f]{64}$/)
   await shot(page, '04-kandidatinnen')
+  await picture(page, 'kandidatinnen', contest(SCHOOL))
 })
 
 test('ein Name speichert sich beim Verlassen des Felds; was abgewiesen wird, bleibt ungespeichert, und Weggehen fragt', async () => {

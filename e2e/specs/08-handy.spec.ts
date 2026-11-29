@@ -5,7 +5,7 @@ import { devices } from '@playwright/test'
 import { expect, test } from '../support/test.ts'
 import { batchId, electionId } from '../support/journey.ts'
 import { ANNA } from '../support/personas.ts'
-import { shot } from '../support/screenshot.ts'
+import { picture, shot } from '../support/screenshot.ts'
 import { at, urlOf } from '../support/base.ts'
 import { signInAs } from '../support/sign-in.ts'
 
@@ -29,6 +29,7 @@ test('Anmeldung, Meine Wahlen, die Wahl und die Druckseite am Handy', async ({ b
   await expect(steps).toHaveCount(0)
   await page.getByText('Schritt 4 von 7').click()
   await expect(steps.locator('[aria-current="step"]')).toContainText('Stimmkarten')
+  await picture(page, 'handy-schritte', [page.getByText(/^Vorbereitet · Deine Rolle/), steps])
   await steps.getByRole('link', { name: 'Probelauf' }).click()
   await expect(page.getByRole('heading', { name: 'Probelauf' })).toBeFocused()
   await expect(steps).toHaveCount(0)

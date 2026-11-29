@@ -47,7 +47,7 @@ The verifier prints the file's SHA-256, to compare with the `export.generated` e
 
 ## Handbooks
 
-The handbooks for the Wahlleitung, the witnesses and the classes that vote, in German, are at <https://cmiicbrg.github.io/school-election/>. They are a VitePress site in [`handbook/`](handbook/), published to GitHub Pages from the newest release tag, so they describe what schools run. `npm run handbook:dev` serves them locally, and `npm run handbook` builds them as a release does, which fails on a dead link.
+The handbooks for the Wahlleitung, the witnesses and the classes that vote, in German, are at <https://cmiicbrg.github.io/school-election/>. They are a VitePress site in [`handbook/`](handbook/), published to GitHub Pages from the newest release tag, so they describe what schools run. `npm run handbook:dev` serves them locally, and `npm run handbook` builds them as a release does, which fails on a dead link. Their pictures are taken by the journeys: `npm run handbook:shots` runs them all and writes every picture to `handbook/public/bilder/`, where they are committed; a run that changes nothing visible writes the same pictures.
 
 ## Deployment
 

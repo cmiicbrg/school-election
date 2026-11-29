@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '../support/test.ts'
 import { electionId } from '../support/journey.ts'
 import { ANNA, CARLA, WANDA } from '../support/personas.ts'
-import { shot } from '../support/screenshot.ts'
+import { picture, shot } from '../support/screenshot.ts'
 import { openAs } from '../support/sign-in.ts'
 
 test.describe.configure({ mode: 'serial' })
@@ -46,6 +46,7 @@ test('die Wahlleitung lädt einen Co-Admin und eine Zeugin ein', async () => {
   await expect(form).toContainText('Meist genügt eine Person als Co-Admin; dieser Wahltermin hat schon eine.')
   await form.getByLabel('Rolle').selectOption('witness')
   await shot(anna, '06-mitglieder-eingeladen')
+  await picture(anna, 'mitglieder', members(anna))
 })
 
 test('die Zeugin meldet sich an, sieht die Wahl ohne Bedienelemente, und steht bei der Wahlleitung als angemeldet', async ({ browser }) => {
@@ -109,6 +110,7 @@ test('die Wahlleitung geht an den angemeldeten Co-Admin und wieder zurück; die 
   await expect(asked).toContainText('Wahlleitung an Carla Kollegin übergeben? Du wirst Co-Admin; das Ergebnis feststellen, den Wahltermin löschen und Co-Admins verwalten kann dann nur noch Carla Kollegin.')
   await expect(asked.getByRole('button', { name: 'Abbrechen' })).toBeFocused()
   await shot(anna, '07b-wahlleitung-uebergeben')
+  await picture(anna, 'wahlleitung-uebergeben', list(anna))
   // Co-Admin chosen in the form, then the lead handed over: the form invites witnesses.
   await members(anna).getByLabel('Rolle').selectOption('admin')
   await asked.getByRole('button', { name: 'Ja, übergeben' }).click()
