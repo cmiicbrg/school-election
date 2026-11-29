@@ -35,8 +35,8 @@ test('die 2B wählt nun auch die Klassensprecher:in: ihre Stimmkarten passen nic
   await refused(page, 409, () => page.getByRole('button', { name: 'Vorbereiten', exact: true }).click())
   const dialog = page.getByRole('alertdialog', { name: 'Stimmkarten werden ungültig' })
   await expect(dialog.getByRole('heading', { name: 'Stimmkarten werden ungültig' })).toBeFocused()
-  await expect(dialog).toContainText('2B: 20 Stimmkarten')
-  await expect(dialog).toContainText('2B: 5 Stimmkarten')
+  // A class's stacks in a fixed order, the bigger first, whatever their ids.
+  await expect(dialog.getByRole('listitem')).toHaveText(['2B: 20 Stimmkarten', '2B: 5 Stimmkarten'])
   await expect(page.getByText(/^Entwurf · Deine Rolle/)).toBeVisible()
   await shot(page, '13-stimmkarten-werden-ungueltig')
   await picture(page, 'stimmkarten-werden-ungueltig', dialog)

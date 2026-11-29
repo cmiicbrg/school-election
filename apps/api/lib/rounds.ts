@@ -16,6 +16,7 @@
 import type pg from 'pg'
 import { canOpenRegular, transition, type Lifecycle, type OutcomeKind, type RoundKind, type RoundState } from '@school-election/election-core'
 import { appendAudit } from './audit.ts'
+import { sortedContests } from './configuration.ts'
 import { Refusal, type ElectionAccess } from './election-access.ts'
 import { contestOutcomes } from './outcome.ts'
 import { isPermitted } from './permissions.ts'
@@ -215,16 +216,17 @@ export async function readTurnout(client: pg.ClientBase, electionId: string, kin
     [electionId, kind],
   )
   if (!round) return { round: null, keys: { issued: 0, used: 0 }, contests: [] }
-  const contests = await client.query<{ contest_id: string, issued: number, used: number }>(
-    `select rc.contest_id,
+  const contests = await client.query<{ contest_id: string, title: string, issued: number, used: number }>(
+    `select rc.contest_id, ct.title,
             count(e.credential_id) filter (where b.state = 'issued')::int as issued,
             count(e.credential_id) filter (where b.state = 'issued' and e.consumed)::int as used
        from round_contest rc
+       join contest ct on ct.id = rc.contest_id
        left join credential_entitlement e on e.round_contest_id = rc.id
        left join credential c on c.id = e.credential_id
        left join credential_batch b on b.id = c.batch_id
       where rc.round_id = $1
-      group by rc.contest_id`,
+      group by rc.contest_id, ct.title`,
     [round.id],
   )
   // Issued keys count by their batch alone: a key whose entitlements a
@@ -243,6 +245,7 @@ export async function readTurnout(client: pg.ClientBase, electionId: string, kin
   return {
     round: round.state,
     keys: { issued: keys?.issued ?? 0, used: keys?.used ?? 0 },
-    contests: contests.rows.map((row) => ({ contestId: row.contest_id, issued: row.issued, used: row.used })),
+    contests: sortedContests(contests.rows.map((row) => ({ id: row.contest_id, title: row.title, issued: row.issued, used: row.used })))
+      .map((row) => ({ contestId: row.id, issued: row.issued, used: row.used })),
   }
 }

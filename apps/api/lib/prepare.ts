@@ -17,7 +17,7 @@ import type pg from 'pg'
 import { transition, type LifecycleAction, type RulesetId } from '@school-election/election-core'
 import { BATCHES_WITH_KEYS } from './batch-keys.ts'
 import { appendAudit } from './audit.ts'
-import { readConfiguration, type Configuration } from './configuration.ts'
+import { readConfiguration, sortedGroups, type Configuration } from './configuration.ts'
 import { voidBatches } from './credentials.ts'
 import type { Database } from './db.ts'
 import { Refusal, type ElectionAccess } from './election-access.ts'
@@ -180,7 +180,7 @@ function confirms(confirmation: VoidConfirmation, stale: readonly StaleBatch[]):
  * until the runoff is activated, and are never stale.
  */
 async function staleBatches(client: pg.ClientBase, electionId: string): Promise<StaleBatch[]> {
-  const { rows } = await client.query<{ id: string, voter_group_id: string, keys: number }>(
+  const { rows } = await client.query<{ id: string, voter_group_id: string, name: string, keys: number }>(
     `with batch as (
        select b.id, b.voter_group_id, b.keys from ${BATCHES_WITH_KEYS} b
         where b.election_id = $1 and b.round_kind = 'regular' and b.state = 'issued'
@@ -194,14 +194,21 @@ async function staleBatches(client: pg.ClientBase, electionId: string): Promise<
      ), mapped as (
        select b.id as batch_id, m.contest_id from batch b join voter_group_contest m on m.voter_group_id = b.voter_group_id
      )
-     select b.id, b.voter_group_id, b.keys
+     select b.id, b.voter_group_id, g.name, b.keys
        from batch b
+       join voter_group g on g.id = b.voter_group_id
       where exists (select contest_id from entitled e where e.batch_id = b.id except select contest_id from mapped m where m.batch_id = b.id)
-         or exists (select contest_id from mapped m where m.batch_id = b.id except select contest_id from entitled e where e.batch_id = b.id)
-      order by b.id`,
+         or exists (select contest_id from mapped m where m.batch_id = b.id except select contest_id from entitled e where e.batch_id = b.id)`,
     [electionId],
   )
-  return rows.map((row) => ({ id: row.id, voterGroupId: row.voter_group_id, keys: row.keys }))
+  // Group after group in group order, a group's bigger batch first: the
+  // dialog lists them so, and in the order of their random ids a group's
+  // batches would change places from one refusal to the next.
+  const groups = sortedGroups([...new Map(rows.map((row) => [row.voter_group_id, { id: row.voter_group_id, name: row.name }])).values()])
+  const position = new Map(groups.map((group, index) => [group.id, index]))
+  return rows
+    .toSorted((a, b) => (position.get(a.voter_group_id) ?? 0) - (position.get(b.voter_group_id) ?? 0) || b.keys - a.keys || (a.id < b.id ? -1 : 1))
+    .map((row) => ({ id: row.id, voterGroupId: row.voter_group_id, keys: row.keys }))
 }
 
 /** Takes the election back to draft, inside changeElection. Its round and ballot boxes stay, planned, and so do its batches. */

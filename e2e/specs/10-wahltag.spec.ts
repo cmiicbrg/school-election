@@ -13,7 +13,7 @@ import { apiGet } from '../support/api.ts'
 import { refused } from '../support/console.ts'
 import { batchId, electionId } from '../support/journey.ts'
 import { ANNA, CARLA, WANDA } from '../support/personas.ts'
-import { shot } from '../support/screenshot.ts'
+import { picture, shot } from '../support/screenshot.ts'
 import { at, BASE_PATH } from '../support/base.ts'
 import { openAs } from '../support/sign-in.ts'
 import { voteOnPhone } from '../support/vote.ts'
@@ -78,6 +78,7 @@ test('die Wahlleitung öffnet die Wahl: der Dialog, dann läuft sie, und der Auf
   await expect(openAnyway).toBeDisabled()
   await dialog('1. Wahlgang öffnen?').getByRole('checkbox', { name: 'Trotzdem öffnen: 2B kann im 1. Wahlgang nicht wählen.' }).check()
   await shot(anna, '25-wahl-oeffnen')
+  await picture(anna, 'wahlgang-oeffnen', dialog('1. Wahlgang öffnen?'), { pad: 4 })
   await openAnyway.click()
   await expect(run(anna).getByRole('status')).toHaveText('Der 1. Wahlgang ist geöffnet.')
   await expect(run(anna).getByTestId('state')).toHaveText('Der 1. Wahlgang läuft.')
@@ -106,9 +107,10 @@ test('vier Stimmkarten der 1A wählen am Handy; die Beteiligung steigt von selbs
   }
   await expect(run(anna).getByTestId('turnout')).toContainText('4 von 25 Stimmkarten des 1. Wahlgangs verwendet')
   const perContest = run(anna).getByRole('list', { name: 'Beteiligung je Wahl' })
-  await expect(perContest).toContainText(`${CLASS_1A}: 4 von 25`)
-  await expect(perContest).toContainText(`${SCHOOL}: 4 von 25`)
+  // In the termin's order of its Wahlen, by title.
+  await expect(perContest.getByRole('listitem')).toHaveText([`${CLASS_1A}: 4 von 25`, `${SCHOOL}: 4 von 25`])
   await shot(anna, '26-beteiligung')
+  await picture(anna, 'beteiligung', run(anna))
 
   // The witness's page followed the opening by itself and shows the turnout, without a control.
   await expect(run(wanda).getByTestId('state')).toHaveText('Der 1. Wahlgang läuft.')
@@ -123,6 +125,7 @@ test('die Wahl schließen: der Dialog, die Versiegelung, das Ergebnis in Worten;
   await expect(dialog('1. Wahlgang beenden und auszählen?')).toContainText('Die Stimmzettel werden versiegelt und ausgezählt. Ein beendeter Wahlgang öffnet nicht wieder.')
   await expect(dialog('1. Wahlgang beenden und auszählen?')).toContainText('21 von 25 Stimmkarten wurden nicht verwendet.')
   await shot(anna, '27-wahl-schliessen')
+  await picture(anna, 'wahlgang-beenden', dialog('1. Wahlgang beenden und auszählen?'), { pad: 4 })
   // The result's first read fails, as with a dropped connection: the page says so in the result's place, and the next read, five seconds on, takes it back.
   await anna.route('**/api/elections/*/result', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"unavailable"}' }), { times: 1 })
   await refused(anna, 503, () => dialog('1. Wahlgang beenden und auszählen?').getByRole('button', { name: 'Ja, beenden und auszählen' }).click())
@@ -151,6 +154,7 @@ test('die Wahl schließen: der Dialog, die Versiegelung, das Ergebnis in Worten;
   await expect(finalizing(anna).getByRole('list', { name: 'Noch offen' })).toHaveText(`${SCHOOL}: der Losentscheid fehlt`)
   await expect(finalizing(anna).getByRole('button', { name: 'Ergebnis endgültig feststellen' })).toHaveClass(/secondary/)
   await shot(anna, '28-ergebnis-los')
+  await picture(anna, 'ergebnis-los', contestResult(anna, SCHOOL))
 })
 
 test('die Zeugin sieht das Los ohne Formular; die Wahlleitung trägt die Ziehung ein, und die Stichwahl steht fest, auch auf der Seite der Zeugin', async () => {
@@ -176,6 +180,7 @@ test('die Zeugin sieht das Los ohne Formular; die Wahlleitung trägt die Ziehung
   // Before anything is recorded, the form says what follows from the order.
   await form.getByRole('button', { name: 'Losentscheid eintragen' }).click()
   await expect(form).toContainText('Renate Wagner kommt in die Stichwahl; Quirin Huber-Mayer nicht. Ein eingetragener Losentscheid lässt sich nicht mehr ändern.')
+  await picture(anna, 'losentscheid', contestResult(anna, SCHOOL))
   await form.getByRole('button', { name: 'Ja, eintragen' }).click()
   await expect(anna.getByRole('status').filter({ hasText: `Losentscheid für „${SCHOOL}“ eingetragen.` })).toBeVisible()
   const school = contestResult(anna, SCHOOL)
@@ -201,6 +206,7 @@ test('Stichwahl aktivieren: der Hinweis auf die Stichwahl-Stimmkarten je Klasse,
   await expect(dialog('Stichwahl aktivieren?').getByRole('listitem')).toHaveText(['1A: 10 Stimmkarten', '2B: keine gültigen Stimmkarten für die Stichwahl'])
   await expect(dialog('Stichwahl aktivieren?').getByRole('button', { name: 'Ja, Stichwahl aktivieren' })).toBeDisabled()
   await dialog('Stichwahl aktivieren?').getByRole('checkbox', { name: 'Trotzdem aktivieren: 2B kann in der Stichwahl nicht wählen.' }).check()
+  await picture(anna, 'stichwahl-aktivieren', dialog('Stichwahl aktivieren?'), { pad: 4 })
   await dialog('Stichwahl aktivieren?').getByRole('button', { name: 'Ja, Stichwahl aktivieren' }).click()
   await expect(run(anna).getByRole('status')).toHaveText('Die Stichwahl läuft: 10 Stichwahl-Stimmkarten gelten jetzt.')
   await expect(run(anna).getByTestId('state')).toHaveText('Die Stichwahl läuft.')
@@ -254,6 +260,7 @@ test('drei Stichwahl-Stimmkarten wählen; die Stichwahl schließen: Renate Wagne
   ])
   await expect(school.getByRole('list', { name: `Losentscheide: ${SCHOOL}` }).getByRole('listitem')).toHaveCount(2)
   await shot(anna, '31-ergebnis')
+  await picture(anna, 'ergebnis', contestResult(anna, SCHOOL))
 
   // The witness sees the same without a reload, and the runoff batch's codes with their use.
   await expect(contestResult(wanda, SCHOOL)).toContainText('Gewählt')
@@ -285,6 +292,7 @@ test('ein Co-Admin schließt nicht ab; die Wahlleitung schließt mit Begründung
   await expect(final.getByRole('button', { name: 'Ja, Ergebnis feststellen' })).toBeDisabled()
   await final.getByLabel('Begründung').fill('Ergebnis festgestellt')
   await shot(anna, '32-abschliessen')
+  await picture(anna, 'feststellen', final, { pad: 4 })
   await final.getByRole('button', { name: 'Ja, Ergebnis feststellen' }).click()
   // The clean-up before the declaration takes a few seconds.
   await expect(finalizing(anna).getByRole('status')).toHaveText('Das Ergebnis ist festgestellt.', { timeout: 30_000 })
@@ -311,6 +319,7 @@ test('der Export: die Datei, ihre Prüfsumme auf der Seite, auch für die Zeugin
   const sha256 = createHash('sha256').update(file).digest('hex')
   await expect(finalizing(anna).getByTestId('exported')).toContainText(`Export gespeichert als wahl-${electionId()}.json. SHA-256: ${sha256}.`)
   await shot(anna, '34-export')
+  await picture(anna, 'export', finalizing(anna))
 
   await wanda.reload()
   const [theirs] = await Promise.all([wanda.waitForEvent('download'), finalizing(wanda).getByRole('button', { name: 'Export herunterladen' }).click()])
