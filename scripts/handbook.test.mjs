@@ -5,6 +5,7 @@
 // e2e/specs), and every picture they take is shown and committed, with no
 // other picture beside them. `shot` is not one of them: it writes the
 // full-page screenshots of npm run e2e:screenshots, which git ignores.
+// Every page the app links to (apps/web/src/lib/handbook.ts) exists.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -12,6 +13,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { HANDBOOKS } from '../handbook/.vitepress/pages.ts'
+import { HANDBOOK_PAGES, HANDBOOK_URL, handbookFor } from '../apps/web/src/lib/handbook.ts'
+import { ROLE_LABELS } from '../apps/web/src/lib/labels.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const site = join(root, 'handbook')
@@ -65,5 +68,16 @@ test('every handbook has a start page, which the navigation opens', () => {
   for (const handbook of HANDBOOKS) {
     assert.equal(handbook.pages[0]?.[0], '', `${handbook.folder} starts with its index`)
     assert.ok(existsSync(join(site, handbook.folder, 'index.md')), handbook.folder)
+  }
+})
+
+test('every page the app links to exists, the help link\'s for every role among them', () => {
+  for (const [name, path] of Object.entries(HANDBOOK_PAGES)) {
+    // The site's clean URLs: a folder's address opens its index.md, a page's its own file.
+    const page = path === '' || path.endsWith('/') ? `${path}index.md` : `${path}.md`
+    assert.ok(existsSync(join(site, page)), `${name}: ${HANDBOOK_URL}${path} → handbook/${page}`)
+  }
+  for (const role of [...Object.keys(ROLE_LABELS), undefined]) {
+    assert.ok(Object.hasOwn(HANDBOOK_PAGES, handbookFor(role)), `the help link for ${role ?? 'no termin'}`)
   }
 })

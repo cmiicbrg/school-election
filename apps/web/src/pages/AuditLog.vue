@@ -15,6 +15,7 @@ import { RouterLink } from 'vue-router'
 import { apiGet } from '../lib/api.ts'
 import { errorMessage } from '../lib/api-rules.ts'
 import { eventText, type AuditNames } from '../lib/audit-labels.ts'
+import { useHandbookRole } from '../lib/handbook.ts'
 import { dateTime } from '../lib/outcome-text.ts'
 import { usePageTitle } from '../lib/page-title.ts'
 import type { AuditLog, Configuration, ElectionDetail } from '../lib/types.ts'
@@ -23,6 +24,7 @@ const props = defineProps<{ id: string }>()
 
 const election = ref<ElectionDetail>()
 usePageTitle(() => (election.value ? `Protokoll: ${election.value.title}` : 'Protokoll'))
+useHandbookRole(() => election.value?.role)
 const configuration = ref<Configuration>()
 const audit = ref<AuditLog>()
 const error = ref<string | null>(null)

@@ -13,6 +13,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { apiGet } from '../lib/api.ts'
 import { ApiError, errorMessage } from '../lib/api-rules.ts'
+import { useHandbookRole } from '../lib/handbook.ts'
 import { ROUND_LABELS, RULESET_LABELS } from '../lib/labels.ts'
 import { dateTime, outcomeLine, positionLines, recordedLotLine, type Names } from '../lib/outcome-text.ts'
 import { usePageTitle } from '../lib/page-title.ts'
@@ -24,6 +25,7 @@ const props = defineProps<{ id: string }>()
 
 const election = ref<ElectionDetail>()
 usePageTitle(() => (election.value ? `Ergebnis: ${election.value.title}` : 'Ergebnis'))
+useHandbookRole(() => election.value?.role)
 const configuration = ref<Configuration>()
 const result = ref<ElectionResult>()
 const error = ref<string | null>(null)

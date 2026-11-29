@@ -109,12 +109,16 @@ test('das Protokoll: die Kette ist vollständig, jeder Eintrag ein Satz mit Pers
   await picture(wanda, 'protokoll', [wanda.getByRole('heading', { level: 1 }), wanda.getByRole('list', { name: 'Protokoll' })])
 })
 
-test('die Hilfe zum Wahltag, über den Link der Wahl', async () => {
+test('die Hilfe zum Wahltag, über den Link der Wahl, mit Links in die Handbücher', async () => {
   await wanda.getByRole('link', { name: 'Zum Wahltermin' }).click()
   await wanda.getByRole('navigation', { name: 'Seiten des Wahltermins' }).getByRole('link', { name: 'Ablauf am Wahltag' }).click()
   await expect(wanda).toHaveURL(urlOf('/hilfe/wahltag'))
   await expect(wanda.getByRole('heading', { level: 1, name: 'Ablauf am Wahltag' })).toBeVisible()
   await expect(wanda.getByRole('heading', { level: 2 })).toHaveText(['Vor dem Wahltag', 'Am Wahltag', 'Zwischenfälle', 'Was Zeug:innen sehen'])
   await expect(wanda.getByText('Ein Wahlgang wurde zu früh beendet')).toBeVisible()
+  // The handbooks say the rest: the Wahlleitung's page on the day, and the witnesses' handbook. The help page shows no termin, so the header opens the start page.
+  await expect(wanda.getByRole('main').getByRole('link', { name: 'Wahltag' })).toHaveAttribute('href', 'https://cmiicbrg.github.io/school-election/wahlleitung/wahltag')
+  await expect(wanda.getByRole('main').getByRole('link', { name: 'Handbuch für Zeug:innen' })).toHaveAttribute('href', 'https://cmiicbrg.github.io/school-election/zeuginnen/')
+  await expect(wanda.getByRole('navigation', { name: 'Konto' }).getByRole('link', { name: 'Handbuch' })).toHaveAttribute('href', 'https://cmiicbrg.github.io/school-election/')
   await shot(wanda, '37-hilfe')
 })

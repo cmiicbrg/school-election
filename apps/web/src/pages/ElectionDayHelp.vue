@@ -1,8 +1,11 @@
 <script setup lang="ts">
 // Ablauf am Wahltag: a checklist for the teacher, in the order of the
 // day, and what to do when something goes wrong. Words only; the pages
-// themselves say what each step does when it is taken.
+// themselves say what each step does when it is taken, and the handbooks
+// say the rest, with pictures: the Wahlleitung's page on the day and the
+// witnesses' handbook.
 
+import { handbookUrl } from '../lib/handbook.ts'
 import { usePageTitle } from '../lib/page-title.ts'
 
 usePageTitle(() => 'Ablauf am Wahltag')
@@ -11,7 +14,11 @@ usePageTitle(() => 'Ablauf am Wahltag')
 <template>
   <h1>Ablauf am Wahltag</h1>
   <p class="muted">
-    Was die Wahlleitung vor, während und nach dem Wahltermin tut, und was bei Zwischenfällen zu tun ist. Jeder Schritt steht auf der Seite des Wahltermins im Abschnitt „Wahltag“.
+    Was die Wahlleitung vor, während und nach dem Wahltermin tut, und was bei Zwischenfällen zu tun ist. Jeder Schritt steht auf der Seite des Wahltermins im Abschnitt „Wahltag“. Ausführlicher, mit Bildern, beschreibt den Tag das Handbuch der Wahlleitung unter <a
+      :href="handbookUrl('wahltag')"
+      target="_blank"
+      rel="noopener"
+    >Wahltag</a>.
   </p>
 
   <h2>Vor dem Wahltag</h2>
@@ -50,7 +57,11 @@ usePageTitle(() => 'Ablauf am Wahltag')
 
   <h2>Was Zeug:innen sehen</h2>
   <p>
-    Dieselben Seiten ohne die Knöpfe: die Einrichtung, die Mitglieder, die Anzahl der Stimmkarten, die Beteiligung, nach dem Auszählen das Ergebnis mit seiner Herleitung und die verwendeten Codes, und jederzeit das Protokoll. Solange ein Wahlgang läuft, sieht niemand ein Ergebnis.
+    Dieselben Seiten ohne die Knöpfe: die Einrichtung, die Mitglieder, die Anzahl der Stimmkarten, die Beteiligung, nach dem Auszählen das Ergebnis mit seiner Herleitung und die verwendeten Codes, und jederzeit das Protokoll. Solange ein Wahlgang läuft, sieht niemand sein Ergebnis. Was Zeug:innen wann prüfen, steht im <a
+      :href="handbookUrl('zeuginnen')"
+      target="_blank"
+      rel="noopener"
+    >Handbuch für Zeug:innen</a>.
   </p>
 </template>
 

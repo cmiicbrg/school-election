@@ -35,6 +35,8 @@ Worauf du achten kannst:
 - Niemand sieht zu, wie jemand am Handy wählt.
 - Die Beteiligung passt ungefähr zu den Personen, die gewählt haben. Sie zählt eine Stimmkarte, sobald mit ihr in mindestens einer Wahl abgestimmt wurde.
 
+Eine kurze Übersicht für den Tag öffnet der Knopf „Ablauf am Wahltag“ oben auf der Seite des Wahltermins, mit dem, was Zeug:innen sehen.
+
 ## Nach dem Auszählen
 
 Ist ein Wahlgang beendet, siehst du das Ergebnis jeder Wahl, auf der Seite des Wahltermins und unter „Ergebnis und Herleitung“ mit jedem Schritt der Herleitung. Braucht eine Wahl ein Los, siehst du, wer gleichauf ist und worum gelost wird; eintragen kann es nur die Wahlleitung oder ein Co-Admin.
