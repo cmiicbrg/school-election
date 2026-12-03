@@ -1,0 +1,8 @@
+-- No change to the schema. From the release that brings this file on, the
+-- app image runs on sharp 0.35.6 with @img/sharp-libvips-linux-x64 1.3.5,
+-- whose libpng 1.6.59 fixes CVE-2026-46675 (use-after-free of zlib input in
+-- png_read_end after incomplete zTXt, iTXt or iCCP decompression), reachable
+-- through an uploaded PNG candidate picture. A release that fixes a
+-- vulnerability carries a migration, so that the migrator of an earlier
+-- release refuses the database and no host goes back behind the fix, even
+-- when the registry serves an earlier signed v1 (SECURITY.md).
