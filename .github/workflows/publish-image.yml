@@ -402,30 +402,3 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/handbook.yml
-
-  # Bound registry growth. Each release adds an index per image, tagged
-  # with the release, the immutable sha-<commit> and the moving line tag,
-  # its two entries and their three signatures, which cosign stores as
-  # tagged artifacts next to the image and which are newer than it, so
-  # pruning by age never leaves an image without its signature. Keep enough
-  # history that a host can be put back on a recent release by hand.
-  cleanup-packages:
-    name: Prune old versions
-    needs: publish
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      packages: write
-    steps:
-      - uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
-        with:
-          package-name: school-election
-          package-type: container
-          min-versions-to-keep: 20
-          delete-only-untagged-versions: false
-      - uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
-        with:
-          package-name: school-election-postgres
-          package-type: container
-          min-versions-to-keep: 20
-          delete-only-untagged-versions: false
