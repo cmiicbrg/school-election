@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fastify/helmet": "13.2.0",
+    "@fastify/helmet": "13.2.1",
     "@fastify/oauth2": "8.3.2",
     "@fastify/rate-limit": "11.3.0",
     "@fastify/secure-session": "8.4.2",
@@ -25,7 +25,7 @@
     "jose": "6.2.19",
     "pg": "8.23.1",
     "sharp": "0.35.6",
-    "typebox": "1.4.7"
+    "typebox": "1.4.8"
   },
   "devDependencies": {
     "@types/pg": "8.23.1"
