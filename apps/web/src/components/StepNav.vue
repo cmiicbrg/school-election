@@ -26,16 +26,6 @@ const STATE_TEXT: Readonly<Record<StepState, string>> = {
   open: 'noch offen',
 }
 
-/** A step's section on this page, the result's page once there is one, or no link yet. */
-function tagOf(step: Step) {
-  if (step !== 'ergebnis') return 'a'
-  return props.resultReady ? RouterLink : 'span'
-}
-function attrsOf(step: Step) {
-  if (step !== 'ergebnis') return { href: `#${step}` }
-  return props.resultReady ? { to: `/wahlen/${props.electionId}/ergebnis` } : {}
-}
-
 /**
  * To the step's section, with the focus on its heading, so a keyboard goes
  * on from there. The Probelauf's block is there only while one can run or
@@ -56,41 +46,47 @@ function go(event: MouseEvent, step: Step): void {
     aria-label="Schritte"
     class="steps"
   >
-    <ol>
-      <li
-        v-for="step in STEPS"
-        :key="step"
-        :class="states[step]"
-        :aria-current="states[step] === 'current' ? 'step' : undefined"
-      >
-        <component
-          :is="tagOf(step)"
-          class="item"
-          v-bind="attrsOf(step)"
-          @click="(event: MouseEvent) => go(event, step)"
+    <RouterLink
+      v-slot="{ href, navigate }"
+      :to="`/wahlen/${props.electionId}/ergebnis`"
+      custom
+    >
+      <ol>
+        <li
+          v-for="step in STEPS"
+          :key="step"
+          :class="states[step]"
+          :aria-current="states[step] === 'current' ? 'step' : undefined"
         >
-          <span
-            class="mark"
-            aria-hidden="true"
+          <component
+            :is="step !== 'ergebnis' || resultReady ? 'a' : 'span'"
+            class="item"
+            :href="step !== 'ergebnis' ? `#${step}` : resultReady ? href : undefined"
+            @click="step === 'ergebnis' ? (resultReady && navigate($event)) : go($event, step)"
           >
-            <LineIcon
-              v-if="states[step] === 'done'"
-              name="check"
-              :size="14"
-            />
-            <template v-else>{{ STEP_NUMBERS[step] }}</template>
-          </span>
-          <span class="text">
-            <span class="label">{{ STEP_LABELS[step] }}</span>
             <span
-              v-if="statuses[step]"
-              class="status"
-            >{{ statuses[step] }}</span>
-          </span>
-        </component>
-        <span class="visually-hidden">({{ STATE_TEXT[states[step]] }})</span>
-      </li>
-    </ol>
+              class="mark"
+              aria-hidden="true"
+            >
+              <LineIcon
+                v-if="states[step] === 'done'"
+                name="check"
+                :size="14"
+              />
+              <template v-else>{{ STEP_NUMBERS[step] }}</template>
+            </span>
+            <span class="text">
+              <span class="label">{{ STEP_LABELS[step] }}</span>
+              <span
+                v-if="statuses[step]"
+                class="status"
+              >{{ statuses[step] }}</span>
+            </span>
+          </component>
+          <span class="visually-hidden">({{ STATE_TEXT[states[step]] }})</span>
+        </li>
+      </ol>
+    </RouterLink>
   </nav>
 </template>
 
