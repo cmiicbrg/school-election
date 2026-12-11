@@ -13,16 +13,16 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p test/tsconfig.json"
   },
   "devDependencies": {
-    "@fontsource/dm-sans": "5.3.0",
-    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/dm-sans": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
     "@school-election/election-core": "1.0.0",
     "@types/qrcode": "1.5.6",
-    "@vitejs/plugin-vue": "6.1.0",
+    "@vitejs/plugin-vue": "6.1.1",
     "pica": "10.0.3",
     "qrcode": "1.5.4",
-    "vite": "8.4.0",
-    "vue": "3.5.46",
-    "vue-router": "5.6.0",
-    "vue-tsc": "3.3.14"
+    "vite": "8.4.1",
+    "vue": "3.5.47",
+    "vue-router": "5.6.1",
+    "vue-tsc": "3.4.1"
   }
 }
