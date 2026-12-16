@@ -21,11 +21,11 @@
     "@fastify/secure-session": "8.4.2",
     "@fastify/static": "11.0.0",
     "@school-election/election-core": "1.0.0",
-    "fastify": "5.12.8",
+    "fastify": "5.12.9",
     "jose": "6.3.1",
     "pg": "8.23.1",
     "sharp": "0.35.6",
-    "typebox": "1.4.8"
+    "typebox": "1.4.9"
   },
   "devDependencies": {
     "@types/pg": "8.23.1"
