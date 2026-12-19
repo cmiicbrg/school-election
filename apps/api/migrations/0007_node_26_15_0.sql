@@ -1,0 +1,9 @@
+-- No change to the schema. From the release that brings this file on, the
+-- app image runs on Node.js 26.15.0, a security release that fixes, among
+-- others, CVE-2026-143942 (tls: reset authorized when renegotiating) and
+-- CVE-2026-143943 (tls: handle bracketed IPv6 server identities), and
+-- updates OpenSSL to 3.5.10, undici to 8.14.1 and llhttp to 9.5.0. A
+-- release that fixes a vulnerability carries a migration, so that the
+-- migrator of an earlier release refuses the database and no host goes back
+-- behind the fix, even when the registry serves an earlier signed v1
+-- (SECURITY.md).
