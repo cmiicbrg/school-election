@@ -28,6 +28,8 @@ export interface Voter {
   round: VotingState
   /** The round's phase at redemption: the session ends with it, so a session from a test never votes in the election or in the next test. */
   phase: string
+  /** Random, and told to the page that redeemed the key: a ballot names it, so a page never votes on a card another tab of the browser redeemed since. In the cookie and that page alone, never stored or logged. */
+  nonce: string
   /** Date.now() at redemption; the lifetime is counted from here. */
   issuedAt: number
 }

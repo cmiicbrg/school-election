@@ -29,6 +29,9 @@ export const GENERAL_MESSAGE = 'Das hat nicht geklappt. Bitte noch einmal versuc
 
 const NOT_BEGUN = 'Die Stimmabgabe hat noch nicht begonnen. Bitte später noch einmal versuchen.'
 
+/** The tabs of a browser share one session, and another tab started a new one with another card. */
+export const OTHER_CARD = 'In diesem Browser wurde inzwischen eine andere Stimmkarte verwendet. Bitte den Code der eigenen Stimmkarte noch einmal eingeben.'
+
 /** A sentence for every refusal of the voter API, by its code. */
 export const VOTER_MESSAGES: Readonly<Record<string, string>> = {
   unknown_key: 'Diesen Code gibt es nicht. Bitte die Eingabe mit der Stimmkarte vergleichen.',
@@ -37,6 +40,7 @@ export const VOTER_MESSAGES: Readonly<Record<string, string>> = {
   round_closed: 'Die Stimmabgabe ist beendet. Es können keine Stimmen mehr abgegeben werden.',
   rate_limited: 'Zu viele Versuche. Bitte einen Moment warten und dann noch einmal versuchen.',
   no_session: 'Die Zeit ist abgelaufen. Bitte den Code noch einmal eingeben.',
+  other_session: `Der Stimmzettel wurde nicht abgegeben: ${OTHER_CARD}`,
   already_voted: 'In dieser Wahl wurde mit diesem Code schon abgestimmt.',
   not_entitled: 'Mit diesem Code kann in dieser Wahl nicht abgestimmt werden.',
   invalid_ballot: 'Der Stimmzettel wurde nicht angenommen. Bitte die Auswahl noch einmal prüfen.',

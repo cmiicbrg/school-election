@@ -34,6 +34,8 @@ export const VoterContest = StrictObject({
 })
 
 export const VoterElection = StrictObject({
+  /** The session's nonce, which the page sends with every ballot and with the session's end. */
+  nonce: Uuid,
   title: Type.String(),
   /** The round the key votes in: the election, or the teacher's test. */
   round: Literals(['open', 'testing'] as const),
@@ -57,8 +59,15 @@ const No = StrictObject({
 })
 
 export const BallotBody = StrictObject({
+  /** The session the ballot was filled in in, as redeeming answered it. */
+  nonce: Uuid,
   roundContestId: Uuid,
   ballot: Type.Union([Ranking, No]),
+})
+
+/** The session a page ends: its own, never one another tab redeemed since. */
+export const EndBody = StrictObject({
+  nonce: Uuid,
 })
 
 export const BallotCast = StrictObject({

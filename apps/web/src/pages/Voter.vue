@@ -5,9 +5,10 @@
 // key may vote in, one ballot at a time with a review before it is sent,
 // and says when everything is cast, and a code that has cast everything
 // before goes straight there. The steps live in this component's
-// state, never in the URL; a flag in sessionStorage, never a key, lets a
-// reload resume the session. The client of its own (voter/voter-api.ts)
-// sends nobody to the sign-in page: a voter's 401 is back to the code.
+// state, never in the URL; the session's nonce in sessionStorage, never a
+// key, lets a reload resume the session. The client of its own
+// (voter/voter-api.ts) sends nobody to the sign-in page: a voter's 401 is
+// back to the code.
 //
 // Every request of the session runs through one lane (voter/lane.ts),
 // one after another, and belongs to the session it started in: another
@@ -16,6 +17,11 @@
 // answer that ends a session (the last ballot's, "Beenden"'s) is in
 // before the next card is redeemed, and the cookie set last is the last
 // card's. The lane is the tab's, not this mounting's.
+//
+// The cookie is shared with the browser's other tabs, where a phone's
+// camera opens the next card. The page names its session by the nonce it
+// was told, so what was filled in here is never cast on that card, and a
+// reload never goes on with it.
 
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -29,7 +35,7 @@ import KeyEntry from '../voter/KeyEntry.vue'
 import ReviewStep from '../voter/ReviewStep.vue'
 import SlotBallot from '../voter/SlotBallot.vue'
 import { castBallot, contests, endSession, redeem, VoterError, type VoterBallot, type VoterContest, type VoterElection } from '../voter/voter-api.ts'
-import { keyHint, messageFor } from '../voter/voter-rules.ts'
+import { keyHint, messageFor, OTHER_CARD } from '../voter/voter-rules.ts'
 import { WORDS } from '../lib/address.ts'
 
 type Step =
@@ -41,8 +47,8 @@ type Step =
     // Everything cast: just now, or before this code was entered (used).
   | { kind: 'done', used: boolean, ballots: number }
 
-/** Set from redemption until the session ends, so that a reload resumes it; never a key. */
-const FLAG = 'voter'
+/** Where the session's nonce is kept from redemption until the session ends, so that a reload resumes it; never a key. */
+const HELD = 'voter'
 
 const router = useRouter()
 const root = ref<HTMLElement | null>(null)
@@ -68,18 +74,19 @@ watch(step, async (now) => {
   root.value?.querySelector<HTMLElement>('h1')?.focus()
 })
 
-function flagged(): boolean {
+/** The nonce of the session this tab had before a reload, or null. */
+function held(): string | null {
   try {
-    return sessionStorage.getItem(FLAG) === '1'
+    return sessionStorage.getItem(HELD)
   } catch {
-    return false
+    return null
   }
 }
 
-function flag(on: boolean): void {
+function hold(nonce: string | null): void {
   try {
-    if (on) sessionStorage.setItem(FLAG, '1')
-    else sessionStorage.removeItem(FLAG)
+    if (nonce === null) sessionStorage.removeItem(HELD)
+    else sessionStorage.setItem(HELD, nonce)
   } catch {
     // A browser without storage resumes nothing; voting works all the same.
   }
@@ -88,8 +95,9 @@ function flag(on: boolean): void {
 onMounted(() => {
   window.addEventListener('hashchange', onHashChange)
   const key = pendingKey()
+  const nonce = held()
   if (key !== undefined) enqueue(key)
-  else if (flagged()) inLane(resume)
+  else if (nonce !== null) inLane(() => resume(nonce))
   else go({ kind: 'code' })
 })
 
@@ -114,7 +122,7 @@ function onHashChange(): void {
   void router.replace('/v')
   nextSession()
   election.value = null
-  flag(false)
+  hold(null)
   go({ kind: 'loading' })
   enqueue(key)
 }
@@ -141,7 +149,7 @@ async function redeemKey(key: string): Promise<void> {
   try {
     const known = await redeem(key)
     if (stale(mine) || keyQueued()) return
-    flag(true)
+    hold(known.nonce)
     arrived(known)
   } catch (err) {
     if (stale(mine) || keyQueued()) return
@@ -151,15 +159,21 @@ async function redeemKey(key: string): Promise<void> {
   }
 }
 
-async function resume(): Promise<void> {
+/** The session `nonce` after a reload; another tab may have started one with another card since, which is not this page's to go on with. */
+async function resume(nonce: string): Promise<void> {
   const mine = currentSession()
   try {
     const known = await contests()
     if (stale(mine)) return
-    arrived(known)
+    if (known.nonce === nonce) {
+      arrived(known)
+      return
+    }
+    hold(null)
+    go({ kind: 'code' }, OTHER_CARD)
   } catch (err) {
     if (stale(mine)) return
-    flag(false)
+    hold(null)
     go({ kind: 'code' }, messageFor(err))
   }
 }
@@ -194,21 +208,22 @@ function markDone(contest: VoterContest, remaining?: number): void {
 }
 
 function submit(confirmInvalid: boolean): void {
-  if (step.value.kind !== 'review') return
+  if (step.value.kind !== 'review' || !election.value) return
   const { contest, ballot } = step.value
-  inLane(() => cast(contest, ballot, confirmInvalid))
+  const { nonce } = election.value
+  inLane(() => cast(nonce, contest, ballot, confirmInvalid))
 }
 
-async function cast(contest: VoterContest, ballot: VoterBallot, confirmInvalid: boolean): Promise<void> {
+async function cast(nonce: string, contest: VoterContest, ballot: VoterBallot, confirmInvalid: boolean): Promise<void> {
   const mine = currentSession()
   message.value = null
   busy.value = true
   try {
-    const answer = await castBallot(contest.roundContestId, toSend(ballot, confirmInvalid))
+    const answer = await castBallot(nonce, contest.roundContestId, toSend(ballot, confirmInvalid))
     if (stale(mine)) return
     markDone(contest, answer.remaining)
     if (answer.done) {
-      flag(false)
+      hold(null)
       go({ kind: 'done', used: false, ballots: election.value?.contests.length ?? 1 })
     } else {
       go({ kind: 'list' })
@@ -219,8 +234,8 @@ async function cast(contest: VoterContest, ballot: VoterBallot, confirmInvalid: 
     if (err instanceof VoterError && err.code === 'already_voted') {
       markDone(contest)
       go({ kind: 'list' }, messageFor(err))
-    } else if (err instanceof VoterError && err.code === 'no_session') {
-      flag(false)
+    } else if (err instanceof VoterError && (err.code === 'no_session' || err.code === 'other_session')) {
+      hold(null)
       election.value = null
       go({ kind: 'code' }, messageFor(err))
     } else {
@@ -238,12 +253,14 @@ async function cast(contest: VoterContest, ballot: VoterBallot, confirmInvalid: 
  * rather than showing the next person a page that looks handed over.
  */
 function end(): void {
+  if (!election.value) return
+  const { nonce } = election.value
   inLane(async () => {
     const mine = currentSession()
     message.value = null
     busy.value = true
     try {
-      await endSession()
+      await endSession(nonce)
     } catch (err) {
       if (!stale(mine)) message.value = messageFor(err)
       return
@@ -251,7 +268,7 @@ function end(): void {
       busy.value = false
     }
     if (stale(mine)) return
-    flag(false)
+    hold(null)
     election.value = null
     go({ kind: 'code' })
   })

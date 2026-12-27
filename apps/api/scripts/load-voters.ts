@@ -88,12 +88,13 @@ async function voter(seeded: Seeded, key: string, index: number): Promise<Outcom
     const session = await fetch(`${url}/api/voter/session`, { method: 'POST', headers, body: JSON.stringify({ key }) })
     if (session.status !== 200) return { ms: performance.now() - started, error: `session ${session.status}` }
     const cookie = session.headers.getSetCookie().map((line) => line.split(';')[0]).join('; ')
+    const { nonce } = await session.json() as { nonce: string }
     const [a, b, c] = seeded.candidateIds
     const ranking = [[a, b], [b, c], [c, a]][index % 3] ?? []
     const ballot = await fetch(`${url}/api/voter/ballot`, {
       method: 'POST',
       headers: { ...headers, cookie },
-      body: JSON.stringify({ roundContestId: seeded.boxId, ballot: { kind: 'ranking', ranking } }),
+      body: JSON.stringify({ nonce, roundContestId: seeded.boxId, ballot: { kind: 'ranking', ranking } }),
     })
     if (ballot.status !== 200) return { ms: performance.now() - started, error: `ballot ${ballot.status}` }
     return { ms: performance.now() - started }

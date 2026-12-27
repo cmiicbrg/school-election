@@ -1,7 +1,7 @@
 // Die Stimmabgabe am Handy: der Code aus dem QR-Code, die Wahlgänge, der
 // Stimmzettel mit einer Zeile je Platz, das Prüfen, eine absichtlich
 // ungültige Stimme, das Ende, der Code getippt, mit Tippfehlern, und ein
-// verbrauchter Code. Im Probelauf der Lehrkraft, den sie auf ihrer Seite
+// verbrauchter Code, und zwei Stimmkarten in zwei Tabs. Im Probelauf der Lehrkraft, den sie auf ihrer Seite
 // startet, beobachtet und beendet, und der nichts behält. Danach eine
 // Stichwahl-Stimmkarte vor der Stichwahl, und der Weg von der Anmeldung
 // zur Stimmabgabe.
@@ -227,6 +227,44 @@ test('derselbe Code getippt: Tippfehler werden vor dem Senden erkannt, die Karte
   await other.close()
 })
 
+test('zwei Stimmkarten in zwei Tabs eines Handys: was im ersten ausgefüllt ist, geht nie mit der zweiten Karte hinaus, auch nicht nach einem Neuladen', async ({ browser }) => {
+  const [mine, theirs] = [keys[6] ?? '', keys[7] ?? '']
+  const context = await browser.newContext({ ...devices['Pixel 7'] })
+  const scan = async (key: string): Promise<Page> => {
+    const tab = await context.newPage()
+    await tab.goto(at(`/v#${key}`))
+    await expect(tab.getByRole('status')).toHaveText('Noch 2 Wahlen offen.')
+    return tab
+  }
+  const fill = async (tab: Page): Promise<void> => {
+    await tab.getByRole('button', { name: `Stimmzettel ausfüllen: ${SCHOOL}` }).click()
+    for (const [index, name] of ['Paula Berger', 'Renate Wagner', 'Quirin Huber-Mayer'].entries()) await tab.getByRole('combobox').nth(index).selectOption({ label: name })
+    await tab.getByRole('button', { name: 'Prüfen' }).click()
+  }
+
+  // The first person is about to cast when the camera opens the second person's card in a tab of its own.
+  const first = await scan(mine)
+  await fill(first)
+  const second = await scan(theirs)
+  await refused(first, 409, () => first.getByRole('button', { name: 'Abgeben', exact: true }).click())
+  await expect(first.getByRole('alert')).toHaveText('Der Stimmzettel wurde nicht abgegeben: In diesem Browser wurde inzwischen eine andere Stimmkarte verwendet. Bitte den Code der eigenen Stimmkarte noch einmal eingeben.')
+  await expect(first.getByLabel('Code')).toBeVisible()
+
+  // The second card is untouched, and votes.
+  await fill(second)
+  await second.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  await expect(second.getByRole('status')).toHaveText(`Stimme für „${SCHOOL}“ abgegeben. Noch 1 Wahl offen.`)
+
+  // The first card has lost nothing; its session is the browser's now, and the second tab, loaded again as a phone does, does not go on with it.
+  await first.getByLabel('Code').fill(mine)
+  await first.getByRole('button', { name: 'Weiter' }).click()
+  await expect(first.getByRole('status')).toHaveText('Noch 2 Wahlen offen.')
+  await second.reload()
+  await expect(second.getByRole('alert')).toHaveText('In diesem Browser wurde inzwischen eine andere Stimmkarte verwendet. Bitte den Code der eigenen Stimmkarte noch einmal eingeben.')
+  await expect(second.getByRole('list', { name: 'Wahlen' })).toHaveCount(0)
+  await context.close()
+})
+
 test('ein zweiter Code läuft über ein Neuladen der Seite weiter; nach dem Ende des Probelaufs fängt die Seite beim Code an', async ({ browser }) => {
   const second = keys[1] ?? ''
   expect(second).toMatch(/^[0-9A-HJKMNP-TV-Z]{20}$/)
@@ -302,9 +340,9 @@ test('ein zweiter Code läuft über ein Neuladen der Seite weiter; nach dem Ende
   await context.unroute('**/api/voter/ballot')
   expect(order).toEqual(['ballot', 'session'])
 
-  // The test ends on the teacher's page: the first key's two ballots, one of them invalid, and the fifth's one are gone, their entitlements unused again.
+  // The test ends on the teacher's page: the first key's two ballots, one of them invalid, the one of the second tab's card and the fifth's one are gone, their entitlements unused again.
   await probe().getByRole('button', { name: 'Probelauf beenden' }).click()
-  await expect(probe().getByRole('status')).toHaveText('Probelauf beendet: 3 Stimmzettel entfernt, 2 Codes wieder frei.')
+  await expect(probe().getByRole('status')).toHaveText('Probelauf beendet: 4 Stimmzettel entfernt, 3 Codes wieder frei.')
   await expect(run().getByTestId('state')).toHaveText('Vorbereitet. Sobald die Stimmkarten gedruckt sind, kann der 1. Wahlgang geöffnet werden.')
   // The cards stay done after it, and the Probelauf is the step again, until it is marked done.
   await expect(anna.getByRole('navigation', { name: 'Schritte' }).getByRole('listitem').filter({ hasText: 'Stimmkarten' })).toContainText('(erledigt)')

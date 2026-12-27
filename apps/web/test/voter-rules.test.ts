@@ -39,7 +39,7 @@ test('I, L and O are read as 1 and 0, so only a character no code has is refused
 })
 
 test('every answer of the voter API has its sentence; anything else gets the general one', () => {
-  for (const code of ['unknown_key', 'invalid_key', 'round_planned', 'round_closed', 'rate_limited', 'no_session', 'already_voted', 'not_entitled', 'invalid_ballot', 'cross_site_request', 'internal_error']) {
+  for (const code of ['unknown_key', 'invalid_key', 'round_planned', 'round_closed', 'rate_limited', 'no_session', 'other_session', 'already_voted', 'not_entitled', 'invalid_ballot', 'cross_site_request', 'internal_error']) {
     const message = VOTER_MESSAGES[code]
     assert.ok(message && message.length > 10, code)
     assert.equal(messageFor(refusalOf(400, { error: code })), message)
