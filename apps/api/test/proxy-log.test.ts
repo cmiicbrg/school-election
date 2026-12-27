@@ -14,10 +14,10 @@ const [ownHost = '', underPath = ''] = conf.split(/^# Under a path of an existin
 
 const LOG = 'access_log /var/log/nginx/school-election.access.log school_election'
 
-/** The directives of a `location`, by what follows the keyword; the path variant is commented out. */
+/** The directives of each `location` itself, by what follows the keyword; the path variant is commented out, and one location holds the others. */
 function locations(text: string): Map<string, string> {
-  const code = text.replaceAll(/^# {5}/gm, '')
-  return new Map([...code.matchAll(/^ *location (.+) \{\n([^}]*)\}/gm)].map(([, match = '', body = '']) => [match, body]))
+  const code = text.replaceAll(/^#(?: {5})?/gm, '')
+  return new Map([...code.matchAll(/^ *location (.+) \{\n((?:(?! *location )[^}\n]*\n)*)/gm)].map(([, match = '', body = '']) => [match, body]))
 }
 
 const VARIANTS = [
@@ -42,15 +42,18 @@ for (const { name, at, base, unlogged } of VARIANTS) {
     for (const path of unlogged) assert.match(path, pattern)
     for (const path of ['/', '/voll', '/v.php', '/.env', '/wp-login.php', '/wahlen', '/api/auth/me']) assert.doesNotMatch(`${base}${path}`, pattern)
 
-    const voter = at.get(`${base}/api/voter`) ?? ''
+    const voter = at.get(`${base}/api/voter/`) ?? ''
     assert.ok(voter.includes(`${LOG} if=$school_election_keys_refused;`))
     assert.match(voter, /error_log \S+ crit;/)
     assert.match(conf, /^map \$status \$school_election_keys_refused \{\n {4}default 0;\n {4}429 1;\n\}$/m)
   })
 }
 
-test('under a path, every other location logs in the example\'s format, not in the site\'s', () => {
-  const others = [...locations(underPath)].filter(([match]) => !match.includes('assets/') && !match.includes('/api/voter'))
-  assert.equal(others.length, 3)
-  for (const [match, body] of others) assert.ok(body.includes(`${LOG};`), match)
+test('under a path, one location keeps the site\'s regex locations out and logs in the example\'s format', () => {
+  const [outer, ...inner] = [...locations(underPath)]
+  assert.equal(outer?.[0], '^~ /wahl/')
+  assert.ok(outer[1].includes(`${LOG};`))
+  // The voter API and the voting page have rules of their own (above); the others inherit the log.
+  assert.deepEqual(inner.filter(([, body]) => body.includes('access_log')).map(([match]) => match), ['/wahl/api/voter/', '~ ^/wahl/(v/?$|assets/)'])
+  assert.equal(inner.length, 4)
 })
