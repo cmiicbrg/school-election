@@ -105,18 +105,21 @@ async function httpCaster(scenario: PrivacyScenario, t: Parameters<typeof seedPr
   t.after(() => app.close())
   const keys = new Map(await withClient(scenario.ownerUrl, async (client) =>
     (await client.query<{ id: string, key: string }>('select id, key from credential')).rows.map((row) => [row.id, row.key] as const)))
-  const cookies = new Map<string, string>()
+  const sessions = new Map<string, { cookie: string, marker: string }>()
   const sameOrigin = { 'sec-fetch-site': 'same-origin' }
   return async (vote) => {
-    let cookie = cookies.get(vote.credentialId)
-    if (cookie === undefined) {
+    let session = sessions.get(vote.credentialId)
+    if (session === undefined) {
       const redeemed = await app.inject({ method: 'POST', url: '/api/voter/session', headers: sameOrigin, payload: { key: keys.get(vote.credentialId) } })
       assert.equal(redeemed.statusCode, 200, redeemed.body)
-      cookie = redeemed.cookies.map((c) => `${c.name}=${encodeURIComponent(c.value)}`).join('; ')
-      cookies.set(vote.credentialId, cookie)
+      session = {
+        cookie: redeemed.cookies.map((c) => `${c.name}=${encodeURIComponent(c.value)}`).join('; '),
+        marker: redeemed.json<{ marker: string }>().marker,
+      }
+      sessions.set(vote.credentialId, session)
     }
     const contest = scenario.contests.find((c) => c.boxId === vote.boxId) ?? assert.fail('no contest for the box')
-    const cast = await app.inject({ method: 'POST', url: '/api/voter/ballot', headers: { ...sameOrigin, cookie }, payload: { roundContestId: vote.boxId, ballot: ballotInput(vote, contest) } })
+    const cast = await app.inject({ method: 'POST', url: '/api/voter/ballot', headers: { ...sameOrigin, cookie: session.cookie }, payload: { marker: session.marker, roundContestId: vote.boxId, ballot: ballotInput(vote, contest) } })
     assert.equal(cast.statusCode, 200, cast.body)
     const { rows: [written] } = await withClient(scenario.ownerUrl, (client) => client.query<{ xid: string }>(
       'select xmin::text as xid from credential_entitlement where credential_id = $1 and round_contest_id = $2',

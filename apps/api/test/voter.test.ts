@@ -28,6 +28,7 @@ const prepared = (t: TestContext): Promise<RouteSetup> => preparedElection(t, {
 })
 
 interface VoterElection {
+  marker: string
   title: string
   round: string
   roundKind: string
@@ -35,9 +36,10 @@ interface VoterElection {
   contests: { id: string, roundContestId: string, title: string, activeSlots: number, done: boolean, candidates: { id: string, surname: string, picture: string | null }[] }[]
 }
 
-/** A voter's browser: a cookie jar of its own, same-origin requests, no admin cookie unless a test adds one. */
+/** A voter's browser: a cookie jar of its own, same-origin requests, no admin cookie unless a test adds one; its page names the session it redeemed last, or the one a test gives. */
 function voterBrowser(s: ElectionApp) {
   const jar = new CookieJar()
+  let marker = 'A'.repeat(43)
   const request = async (method: InjectOptions['method'], url: string, body?: object, headers: Record<string, string> = {}): Promise<LightMyRequestResponse> => {
     const res = await s.app.inject({ method, url, headers: { ...SAME_ORIGIN, ...headers, cookie: jar.header() }, ...(body === undefined ? {} : { payload: body }) })
     jar.update(res)
@@ -46,8 +48,13 @@ function voterBrowser(s: ElectionApp) {
   return {
     jar,
     request,
-    redeem: (key: string) => request('POST', '/api/voter/session', { key }),
-    ballot: (roundContestId: string, ballot: object) => request('POST', '/api/voter/ballot', { roundContestId, ballot }),
+    redeem: async (key: string) => {
+      const res = await request('POST', '/api/voter/session', { key })
+      if (res.statusCode === 200) marker = res.json<VoterElection>().marker
+      return res
+    },
+    ballot: (roundContestId: string, ballot: object, session = marker) => request('POST', '/api/voter/ballot', { marker: session, roundContestId, ballot }),
+    end: (session = marker) => request('POST', '/api/voter/session/end', { marker: session }),
     contests: () => request('GET', '/api/voter/contests'),
   }
 }
@@ -86,7 +93,7 @@ test('a key votes once in every contest it is entitled to and in no other; the l
   const theirs = ok<VoterElection>(await other.redeem(x.keys['2B']?.[0] ?? ''))
   assert.deepEqual(theirs.contests.map((contest) => contest.roundContestId), [schoolBox])
   refused(await other.ballot(classBox, { kind: 'ranking', ranking: [lena, max] }), 409, 'not_entitled')
-  assert.equal((await other.request('POST', '/api/voter/session/end')).statusCode, 204)
+  assert.equal((await other.end()).statusCode, 204)
   refused(await other.contests(), 401, 'no_session')
 
   const { rows: [written] } = await withClient(x.s.ownerUrl, (client) => client.query<{ staged: number, used: number }>(
@@ -190,9 +197,9 @@ test('two submissions of the same key at once cast exactly one ballot', DB, asyn
   const box = x.boxes.get(school.id) ?? ''
   const [paula, quirin, renate] = school.candidateIds
   const voter = voterBrowser(x.s)
-  ok(await voter.redeem(x.keys['2B']?.[0] ?? ''))
+  const { marker } = ok<VoterElection>(await voter.redeem(x.keys['2B']?.[0] ?? ''))
   const cookie = voter.jar.header()
-  const submit = () => x.s.app.inject({ method: 'POST', url: '/api/voter/ballot', headers: { ...SAME_ORIGIN, cookie }, payload: { roundContestId: box, ballot: { kind: 'ranking', ranking: [paula, quirin, renate] } } })
+  const submit = () => x.s.app.inject({ method: 'POST', url: '/api/voter/ballot', headers: { ...SAME_ORIGIN, cookie }, payload: { marker, roundContestId: box, ballot: { kind: 'ranking', ranking: [paula, quirin, renate] } } })
   const answers = await Promise.all([submit(), submit(), submit()])
   assert.deepEqual(answers.map((res) => res.statusCode).sort(), [200, 409, 409])
   const { rows: [staged] } = await withClient(x.s.ownerUrl, (client) => client.query<{ n: number }>('select count(*)::int as n from ballot_box'))
@@ -217,6 +224,43 @@ test('the last two ballots of a key at once: both cast, exactly one of them the 
   assert.equal(voter.jar.values.has('__Secure-voter-session'), false, 'the last ballot took the cookie with it')
   const { rows: [staged] } = await withClient(x.s.ownerUrl, (client) => client.query<{ n: number }>('select count(*)::int as n from ballot_box'))
   assert.equal(staged?.n, 2)
+})
+
+test('two cards in the tabs of one browser: what the first tab filled in is never cast on the second card, and its end leaves the second alone', DB, async (t) => {
+  const x = await prepared(t)
+  await open(x)
+  const [school, klass] = x.contests
+  assert.ok(school && klass)
+  const [schoolBox, classBox] = [x.boxes.get(school.id) ?? '', x.boxes.get(klass.id) ?? '']
+  const [paula, quirin, renate] = school.candidateIds
+  const [lena, max] = klass.candidateIds
+  const [firstKey, secondKey] = [x.keys['1A']?.[0] ?? '', x.keys['1A']?.[1] ?? '']
+  const written = async () => (await withClient(x.s.ownerUrl, (client) => client.query<{ staged: number, used: number }>(
+    'select (select count(*)::int from ballot_box) as staged, (select count(*)::int from credential_entitlement where consumed) as used',
+  ))).rows[0]
+
+  const browser = voterBrowser(x.s)
+  const first = ok<VoterElection>(await browser.redeem(firstKey))
+  const second = ok<VoterElection>(await browser.redeem(secondKey))
+  assert.notEqual(first.marker, second.marker)
+  refused(await browser.ballot(schoolBox, { kind: 'ranking', ranking: [paula, quirin, renate] }, first.marker), 409, 'other_session')
+  assert.deepEqual(await written(), { staged: 0, used: 0 }, 'nothing cast on either card')
+  // A ballot that names no session is none.
+  assert.equal((await browser.request('POST', '/api/voter/ballot', { roundContestId: schoolBox, ballot: { kind: 'ranking', ranking: [paula, quirin, renate] } })).statusCode, 400)
+
+  // The first tab's end is not the second's, whose session goes on: the refusal and the end left its cookie.
+  assert.equal((await browser.end(first.marker)).statusCode, 204)
+  const still = ok<VoterElection>(await browser.contests())
+  assert.deepEqual([still.marker, still.remaining], [second.marker, 2])
+  assert.deepEqual(ok(await browser.ballot(schoolBox, { kind: 'ranking', ranking: [renate, quirin, paula] })), { done: false, remaining: 1 })
+
+  // The same card redeemed again is the same session: both tabs go on with it, also when neither redemption carried the other's cookie.
+  assert.equal(ok<VoterElection>(await voterBrowser(x.s).redeem(secondKey)).marker, second.marker)
+  assert.equal(ok<VoterElection>(await browser.redeem(secondKey)).marker, second.marker)
+  assert.deepEqual(ok(await browser.ballot(classBox, { kind: 'ranking', ranking: [lena, max] }, second.marker)), { done: true, remaining: 0 })
+  assert.deepEqual(await written(), { staged: 2, used: 2 })
+  // The first card has lost nothing.
+  assert.equal(ok<VoterElection>(await browser.redeem(firstKey)).remaining, 2)
 })
 
 test('a tampered cookie or an administrator\'s is no voter session, and a cross-site post is refused before anything', DB, async (t) => {
@@ -253,7 +297,8 @@ test('the teacher\'s test runs through the same door: a key votes in the test, a
   const key = x.keys['2B']?.[0] ?? ''
   ok(await x.anna.request('POST', `${x.base}/rounds/regular/test`))
   const tester = voterBrowser(x.s)
-  assert.equal(ok<VoterElection>(await tester.redeem(key)).round, 'testing')
+  const tested = ok<VoterElection>(await tester.redeem(key))
+  assert.equal(tested.round, 'testing')
   assert.deepEqual(ok(await tester.ballot(box, { kind: 'ranking', ranking: [paula, quirin, renate] })), { done: true, remaining: 0 })
   // Redeemed again while the test runs: the key has voted there already.
   assert.equal(ok<VoterElection>(await voterBrowser(x.s).redeem(key)).remaining, 0)
@@ -305,6 +350,8 @@ test('the teacher\'s test runs through the same door: a key votes in the test, a
   refused(await kept.contests(), 401, 'no_session')
   const voter = voterBrowser(x.s)
   assert.equal(ok<VoterElection>(await voter.redeem(key)).round, 'open')
+  // Nor is a ballot a page filled in during the test, with the same card redeemed again in another tab since.
+  refused(await voter.ballot(box, { kind: 'ranking', ranking: [paula, quirin, renate] }, tested.marker), 409, 'other_session')
   assert.deepEqual(ok(await voter.ballot(box, { kind: 'ranking', ranking: [renate, quirin, paula] })), { done: true, remaining: 0 })
   assert.equal(ok<VoterElection>(await voterBrowser(x.s).redeem(x.keys['1A']?.[2] ?? '')).remaining, 2, 'the kept cookie cast nothing')
 })
@@ -347,11 +394,11 @@ test('a session that works leaves no log line, and the log never holds a key, an
     const ids = contest.candidates.map((candidate) => candidate.id)
     ok(await voter.ballot(contest.roundContestId, { kind: 'ranking', ranking: ids.slice(0, contest.activeSlots) }))
   }
-  assert.equal((await voter.request('POST', '/api/voter/session/end')).statusCode, 204)
+  assert.equal((await voter.end()).statusCode, 204)
   assert.equal(x.s.logs().length, before, 'a session that works logs nothing')
   // Even the lines before it name none of what a voter sends or gets.
   const output = x.s.logs()
-  for (const secret of [key, ...school.candidateIds, ...klass.candidateIds, ...x.boxes.values(), 'voter-session']) {
+  for (const secret of [key, ...school.candidateIds, ...klass.candidateIds, ...x.boxes.values(), election.marker, 'voter-session']) {
     assert.ok(!output.includes(secret), `log contains ${secret}`)
   }
   // No voter route has a parameter in its path but the picture's content hash.

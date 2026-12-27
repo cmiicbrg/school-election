@@ -8,6 +8,7 @@
 // never reaches, and its path keeps the browser from sending it anywhere
 // but the voter routes.
 
+import { createHmac } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
 import secureSession, { type Session } from '@fastify/secure-session'
 import type { Config } from '../config.ts'
@@ -40,6 +41,17 @@ declare module 'fastify' {
   interface FastifyRequest {
     voterSession: Session<VoterSessionData>
   }
+}
+
+/**
+ * What a page is told when it redeems a key, and names with every ballot: its card in this phase, as
+ * only the server can derive it. The cookie is shared by the browser's tabs, so the page's own say
+ * is what keeps its ballot off a card another tab redeemed since. The same card has the same marker
+ * in every tab, however its redemptions overlap. Never stored or logged.
+ */
+export function voterMarker(config: Config): (voter: Pick<Voter, 'credentialId' | 'phase'>) => string {
+  const key = sessionKey(config.sessionSecret, 'school-election voter marker v1')
+  return ({ credentialId, phase }) => createHmac('sha256', key).update(`${credentialId} ${phase}`).digest('base64url')
 }
 
 export async function registerVoterSession(scope: FastifyInstance, config: Config): Promise<void> {
