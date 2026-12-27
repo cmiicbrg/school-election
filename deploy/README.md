@@ -102,7 +102,7 @@ The proxy, or the tunnel's end on this host, connects to `127.0.0.1:3000`, but r
 
 ## Under a path of an existing site
 
-The app can run under a path of a site that already exists, `https://www.example.org/wahl`, when no host of its own is at hand. Set `PUBLIC_URL` to that address (its path without a trailing slash) and register the redirect URI `https://www.example.org/wahl/api/auth/callback`. The app serves everything below the path itself, the pages, the API, its files and the cards' addresses included, so the proxy forwards requests for `/wahl` unchanged: the end of [`nginx.example.conf`](nginx.example.conf) has the locations for that site's server block, the same three as on a host of its own with the prefix, and `proxy_pass` without a URI. The health check lives under the path too, `/wahl/api/health`, which the unit and the update script follow.
+The app can run under a path of a site that already exists, `https://www.example.org/wahl`, when no host of its own is at hand. Set `PUBLIC_URL` to that address (its path without a trailing slash) and register the redirect URI `https://www.example.org/wahl/api/auth/callback`. The app serves everything below the path itself, the pages, the API, its files and the cards' addresses included, so the proxy forwards requests for `/wahl` unchanged: the end of [`nginx.example.conf`](nginx.example.conf) has the locations for that site's server block, the same as on a host of its own with the prefix, held by one `location ^~ /wahl/` that the site's own regex locations cannot override, and `proxy_pass` without a URI. The health check lives under the path too, `/wahl/api/health`, which the unit and the update script follow.
 
 One thing a shared host costs: the app's defence against cross-site requests trusts its own origin, which is then the whole site, so a weakness in another application on `www.example.org` could reach the election API with a signed-in teacher's session. Another: under a path the session cookie cannot be bound to the host by its name, so any host of `example.org` can set one for the app; the app refuses a session that was not started in the same browser, but a planted cookie can keep a teacher signed out until it expires. A host of its own keeps both boundaries; where the DNS allows it, prefer one.
 
@@ -160,7 +160,7 @@ sudo nginx -t && sudo systemctl reload nginx
 sudo certbot certonly --webroot -w /var/www/certbot -d wahl.example.org --deploy-hook 'nginx -t && systemctl reload nginx'
 ```
 
-Then restore the port 443 server. certbot keeps the deploy hook for renewals, so nginx picks up each renewed certificate. On an SELinux host, nginx may not connect to the app's port until `sudo setsebool -P httpd_can_network_connect 1` allows it. A proxy that is not nginx does the same four things: TLS, the forwarded headers, the body limit for pictures, and no access log for `/api/voter` and the sign-in callback.
+Then restore the port 443 server. certbot keeps the deploy hook for renewals, so nginx picks up each renewed certificate. On an SELinux host, nginx may not connect to the app's port until `sudo setsebool -P httpd_can_network_connect 1` allows it. A proxy that is not nginx does the same four things: TLS, the forwarded headers, the body limit for pictures, and the log rules below: no query strings, and nothing of a voter.
 
 ```bash
 sudo nginx -t && sudo systemctl reload nginx
@@ -169,7 +169,27 @@ curl -fsS https://wahl.example.org/api/health
 
 Then sign in at `https://wahl.example.org/api/auth/login`. Afterwards `https://wahl.example.org/api/auth/me` shows the signed-in name, with the role `teacher` for teachers.
 
-nginx only terminates TLS, forwards and logs. Do not add security headers or access rules there: the app sets the headers (CSP, HSTS, Referrer-Policy and the rest) and checks every request itself. The log format leaves out query strings and cookies, `/api/voter` and the plain-HTTP redirects are not logged at all, the error log keeps only critical entries for `/api/voter` and the sign-in callback, and neither request bodies nor responses are ever buffered to disk. Request bodies are limited to 64 KiB, as in the app, except for the upload of a candidate picture, which has its own `location` with 352 KiB. If you keep an older copy of the example, add that `location` block, or picture uploads fail with 413.
+nginx only terminates TLS, forwards and logs. Do not add security headers or access rules there: the app sets the headers (CSP, HSTS, Referrer-Policy and the rest) and checks every request itself. Neither request bodies nor responses are ever buffered to disk. Request bodies are limited to 64 KiB, as in the app, except for the upload of a candidate picture, which has its own `location` with 352 KiB. If you keep an older copy of the example, add that `location` block, or picture uploads fail with 413.
+
+### The access log and CrowdSec
+
+The access log is what an attack is analysed by, and what [CrowdSec](https://docs.crowdsec.net/) bans attackers by. The example therefore logs every request, the refused ones included, except for the voters':
+
+- A voting key never reaches the log. It travels in the URL fragment, which no browser sends, and in request bodies, which nginx does not log. The format also leaves out query strings, cookies and the referrer.
+- The voting page `/v`, the files under `/assets/`, the icons browsers ask for by themselves and `/api/voter` are not logged, because address and time would record who voted when. For these paths, as for the sign-in callback, the error log keeps only critical entries. The plain-HTTP redirects are not logged either. Under a path of an existing site, the icons are that site's, and so is their log.
+- The exception under `/api/voter` is the answer 429, which an address gets that has too many wrong keys in flight at once. Slower guessing leaves no trace; what protects the keys is their 95 random bits.
+
+A flood on the voting page does not show in this log either. To look into one, comment out the `access_log off` of that `location`, and put it back afterwards.
+
+CrowdSec's `crowdsecurity/nginx` collection reads the format as it is. In a copy of the example from before the format had the user agent, it reads no line at all, so attackers are not banned: take over `log_format`, `map` and the `location` blocks from the current example, reload nginx, and check in `sudo cscli metrics` that the lines of `school-election.access.log` are parsed.
+
+CrowdSec bans addresses, and a school usually has one address for everybody in it: a single pupil who runs a scanner in the school's network could have the whole school banned while it votes. Put the school's public addresses, IPv4 and IPv6, on an allowlist before the first round opens (CrowdSec 1.6.8 or newer):
+
+```bash
+sudo cscli allowlists create school -d "the school's own addresses"
+sudo cscli allowlists add school 203.0.113.7 2001:db8:1234::/48   # your addresses
+sudo cscli decisions list   # none of them may be banned already
+```
 
 ## Updates
 
@@ -197,4 +217,4 @@ With linger enabled, the units are wanted by the user's `default.target` and sta
 
 - The app logs JSON lines to the journal, `journalctl --user -u school-election`, without request lines, client addresses, query strings or error messages. The migrator's lines are there too, before each start.
 - PostgreSQL logs warnings and errors only, never statements or their parameters: `journalctl --user -u school-election-postgres`.
-- The proxy logs what its configuration allows; with the nginx example, nothing for `/api/voter` or the plain-HTTP redirects.
+- The proxy logs what its configuration allows; with the nginx example, everything but the voters' requests and the plain-HTTP redirects (The access log and CrowdSec, above).

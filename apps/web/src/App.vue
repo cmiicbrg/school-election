@@ -8,7 +8,7 @@
 // afterwards. The sign-in page itself is shown once the session is known.
 
 import { computed, watch } from 'vue'
-import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
+import { RouterLink, RouterView, START_LOCATION, useRoute, useRouter } from 'vue-router'
 import LineIcon from './components/LineIcon.vue'
 import ToastRegion from './components/ToastRegion.vue'
 import { isBarePath } from './router.ts'
@@ -27,8 +27,11 @@ const wide = computed(() => route.meta.wide === true)
 const help = computed(() => handbookUrl(handbookFor(roleInView.value)))
 const shown = computed(() => session.value !== undefined && (session.value !== null || route.path === '/anmelden'))
 
-watch([bare, session, () => route.fullPath], ([isBare, who, path]) => {
-  if (isBare) return
+// Until the first navigation is through, the route is the router's
+// placeholder at /, which is no page: the voter page would ask who is
+// signed in, and the proxy would log the voter's address and time.
+watch([bare, session, () => route.fullPath, router.currentRoute], ([isBare, who, path, current]) => {
+  if (isBare || current === START_LOCATION) return
   if (who === undefined) {
     void loadSession()
   } else if (who === null && route.path !== '/anmelden') {

@@ -26,7 +26,7 @@ let phone: BrowserContext
 let page: Page
 /** The keys of the 1A batch as it stands (spec 05 replaced the first one), read as the print page reads them. */
 let keys: string[] = []
-/** Every URL the phone requested: none of them may carry the key. */
+/** Every URL the phone requested: none of them may carry the key, or ask who is signed in. */
 const requested: string[] = []
 
 test.beforeAll(async ({ browser }) => {
@@ -164,6 +164,7 @@ test('der Klassensprecher-Stimmzettel mit einer leeren Zeile: ungültig, nur mit
   await picture(page, 'handy-fertig', page.getByRole('main'), { pad: 0 })
   expect((await phone.cookies()).map((cookie) => cookie.name)).not.toContain('__Secure-voter-session')
   expect(requested.filter((url) => url.includes(firstKey()))).toEqual([])
+  expect(requested.filter((url) => url.includes('/api/auth/'))).toEqual([])
 
   // The teacher's page: one card used, and the rehearsal's count so far, the invalid vote counted as such.
   await expect(probe().getByTestId('turnout')).toContainText('1 von 25 Stimmkarten des 1. Wahlgangs verwendet')
