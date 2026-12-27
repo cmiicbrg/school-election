@@ -5,7 +5,7 @@
 // key may vote in, one ballot at a time with a review before it is sent,
 // and says when everything is cast, and a code that has cast everything
 // before goes straight there. The steps live in this component's
-// state, never in the URL; the session's nonce in sessionStorage, never a
+// state, never in the URL; the session's marker in sessionStorage, never a
 // key, lets a reload resume the session. The client of its own
 // (voter/voter-api.ts) sends nobody to the sign-in page: a voter's 401 is
 // back to the code.
@@ -19,7 +19,7 @@
 // card's. The lane is the tab's, not this mounting's.
 //
 // The cookie is shared with the browser's other tabs, where a phone's
-// camera opens the next card. The page names its session by the nonce it
+// camera opens the next card. The page names its session by the marker it
 // was told, so what was filled in here is never cast on that card, and a
 // reload never goes on with it.
 
@@ -47,7 +47,7 @@ type Step =
     // Everything cast: just now, or before this code was entered (used).
   | { kind: 'done', used: boolean, ballots: number }
 
-/** Where the session's nonce is kept from redemption until the session ends, so that a reload resumes it; never a key. */
+/** Where the session's marker is kept from redemption until the session ends, so that a reload resumes it; never a key. */
 const HELD = 'voter'
 
 const router = useRouter()
@@ -74,7 +74,7 @@ watch(step, async (now) => {
   root.value?.querySelector<HTMLElement>('h1')?.focus()
 })
 
-/** The nonce of the session this tab had before a reload, or null. */
+/** The marker of the session this tab had before a reload, or null. */
 function held(): string | null {
   try {
     return sessionStorage.getItem(HELD)
@@ -83,10 +83,10 @@ function held(): string | null {
   }
 }
 
-function hold(nonce: string | null): void {
+function hold(marker: string | null): void {
   try {
-    if (nonce === null) sessionStorage.removeItem(HELD)
-    else sessionStorage.setItem(HELD, nonce)
+    if (marker === null) sessionStorage.removeItem(HELD)
+    else sessionStorage.setItem(HELD, marker)
   } catch {
     // A browser without storage resumes nothing; voting works all the same.
   }
@@ -95,9 +95,9 @@ function hold(nonce: string | null): void {
 onMounted(() => {
   window.addEventListener('hashchange', onHashChange)
   const key = pendingKey()
-  const nonce = held()
+  const marker = held()
   if (key !== undefined) enqueue(key)
-  else if (nonce !== null) inLane(() => resume(nonce))
+  else if (marker !== null) inLane(() => resume(marker))
   else go({ kind: 'code' })
 })
 
@@ -149,7 +149,7 @@ async function redeemKey(key: string): Promise<void> {
   try {
     const known = await redeem(key)
     if (stale(mine) || keyQueued()) return
-    hold(known.nonce)
+    hold(known.marker)
     arrived(known)
   } catch (err) {
     if (stale(mine) || keyQueued()) return
@@ -159,13 +159,13 @@ async function redeemKey(key: string): Promise<void> {
   }
 }
 
-/** The session `nonce` after a reload; another tab may have started one with another card since, which is not this page's to go on with. */
-async function resume(nonce: string): Promise<void> {
+/** The session `marker` after a reload; another tab may have started one with another card since, which is not this page's to go on with. */
+async function resume(marker: string): Promise<void> {
   const mine = currentSession()
   try {
     const known = await contests()
     if (stale(mine)) return
-    if (known.nonce === nonce) {
+    if (known.marker === marker) {
       arrived(known)
       return
     }
@@ -210,16 +210,16 @@ function markDone(contest: VoterContest, remaining?: number): void {
 function submit(confirmInvalid: boolean): void {
   if (step.value.kind !== 'review' || !election.value) return
   const { contest, ballot } = step.value
-  const { nonce } = election.value
-  inLane(() => cast(nonce, contest, ballot, confirmInvalid))
+  const { marker } = election.value
+  inLane(() => cast(marker, contest, ballot, confirmInvalid))
 }
 
-async function cast(nonce: string, contest: VoterContest, ballot: VoterBallot, confirmInvalid: boolean): Promise<void> {
+async function cast(marker: string, contest: VoterContest, ballot: VoterBallot, confirmInvalid: boolean): Promise<void> {
   const mine = currentSession()
   message.value = null
   busy.value = true
   try {
-    const answer = await castBallot(nonce, contest.roundContestId, toSend(ballot, confirmInvalid))
+    const answer = await castBallot(marker, contest.roundContestId, toSend(ballot, confirmInvalid))
     if (stale(mine)) return
     markDone(contest, answer.remaining)
     if (answer.done) {
@@ -254,13 +254,13 @@ async function cast(nonce: string, contest: VoterContest, ballot: VoterBallot, c
  */
 function end(): void {
   if (!election.value) return
-  const { nonce } = election.value
+  const { marker } = election.value
   inLane(async () => {
     const mine = currentSession()
     message.value = null
     busy.value = true
     try {
-      await endSession(nonce)
+      await endSession(marker)
     } catch (err) {
       if (!stale(mine)) message.value = messageFor(err)
       return

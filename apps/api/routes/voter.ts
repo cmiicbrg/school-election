@@ -7,15 +7,14 @@
 //   POST /api/voter/session         { key }: redeems the key, starts the session, answers the election
 //   GET  /api/voter/contests        the election and the key's contests again
 //   GET  /api/voter/picture/:sha256 a candidate's picture, by content
-//   POST /api/voter/ballot          { nonce, roundContestId, ballot }: one ballot
-//   POST /api/voter/session/end     { nonce }: ends the session
+//   POST /api/voter/ballot          { marker, roundContestId, ballot }: one ballot
+//   POST /api/voter/session/end     { marker }: ends the session
 //
 // The cookie is the browser's, shared by its tabs, and a card scanned into
-// a second tab replaces it. So a session has a nonce, which the page that
-// redeemed the key sends back with what it does: a ballot filled in for one
-// card is never cast on another.
+// a second tab replaces it. So a page names its session by the marker it
+// was told on redeeming: a ballot filled in for one card is never cast on
+// another.
 
-import { randomUUID } from 'node:crypto'
 import { setTimeout as sleep } from 'node:timers/promises'
 import type { FastifyInstance, FastifyReply, FastifyRequest, HookHandlerDoneFunction } from 'fastify'
 import { Type, type Static } from 'typebox'
@@ -28,8 +27,8 @@ import { Refusal } from '../lib/election-access.ts'
 import { matchesEtag, pictureEtag } from '../lib/pictures.ts'
 import { BallotBody, BallotCast, EndBody, SessionBody, VoterElection, VoterRefusal } from '../lib/schemas/voter.ts'
 import { contestOfBox } from '../lib/tally.ts'
-import { entitledBox, lockCredential, lookUpKey, remainingBoxes, roundNow, voterElection, voterPicture, type Queryable, type RedeemedKey, type VotingState } from '../lib/voter.ts'
-import { registerVoterSession, VOTER_SESSION_SECONDS, type Voter } from '../plugins/voter-session.ts'
+import { entitledBox, lockCredential, lookUpKey, remainingBoxes, roundNow, voterElection, voterPicture, type Queryable, type VotingState } from '../lib/voter.ts'
+import { registerVoterSession, VOTER_SESSION_SECONDS, voterMarker, type Voter } from '../plugins/voter-session.ts'
 
 export interface VoterRoutesOptions {
   db: Database
@@ -61,19 +60,6 @@ function voterOf(request: FastifyRequest): Voter {
   const voter = request.voterSession.get('voter')
   if (!voter || Date.now() - voter.issuedAt > VOTER_SESSION_SECONDS * 1000) throw new Refusal(401, 'no_session')
   return voter
-}
-
-/** The session's voter for a page that names the session it was told, or 409 when another card was redeemed in this browser since; the cookie stays, for the page it belongs to. */
-function voterOfPage(request: FastifyRequest, nonce: string): Voter {
-  const voter = voterOf(request)
-  if (voter.nonce !== nonce) throw new Refusal(409, 'other_session')
-  return voter
-}
-
-/** A fresh nonce, or the session's own when the same card is redeemed again in its phase: the card scanned twice is one session, in whichever tab. */
-function nonceFor(request: FastifyRequest, found: RedeemedKey): string {
-  const held = request.voterSession.get('voter')
-  return held?.credentialId === found.credentialId && held.phase === found.phase ? held.nonce : randomUUID()
 }
 
 /**
@@ -109,6 +95,7 @@ function requireVoter(request: FastifyRequest, reply: FastifyReply, done: HookHa
 
 export async function voterRoutes(app: FastifyInstance, { db, config, limiter = new AttemptLimiter(), wait = sleep }: VoterRoutesOptions): Promise<void> {
   await registerVoterSession(app, config)
+  const markerOf = voterMarker(config)
   // Nothing below the warnings: a session that works is nobody's business.
   const quiet = { logLevel: 'warn' } as const
 
@@ -136,9 +123,9 @@ export async function voterRoutes(app: FastifyInstance, { db, config, limiter = 
       return reply.code(409).send({ error: found.roundState === 'closed' ? 'round_closed' : 'round_planned', round: found.roundKind })
     }
     const round: VotingState = found.roundState === 'testing' ? 'testing' : 'open'
-    const nonce = nonceFor(request, found)
-    request.voterSession.set('voter', { credentialId: found.credentialId, electionId: found.electionId, roundId: found.roundId, round, phase: found.phase, nonce, issuedAt: Date.now() })
-    return { nonce, ...await voterElection(db, found.credentialId, found.roundId, round) }
+    const voter: Voter = { credentialId: found.credentialId, electionId: found.electionId, roundId: found.roundId, round, phase: found.phase, issuedAt: Date.now() }
+    request.voterSession.set('voter', voter)
+    return { marker: markerOf(voter), ...await voterElection(db, found.credentialId, found.roundId, round) }
   })
 
   app.get('/api/voter/contests', {
@@ -148,7 +135,7 @@ export async function voterRoutes(app: FastifyInstance, { db, config, limiter = 
   }, async (request) => {
     const voter = voterOf(request)
     await stillVoting(db, request, voter)
-    return { nonce: voter.nonce, ...await voterElection(db, voter.credentialId, voter.roundId, voter.round) }
+    return { marker: markerOf(voter), ...await voterElection(db, voter.credentialId, voter.roundId, voter.round) }
   })
 
   app.get<{ Params: Static<typeof PictureParams> }>('/api/voter/picture/:sha256', {
@@ -173,8 +160,10 @@ export async function voterRoutes(app: FastifyInstance, { db, config, limiter = 
     onRequest: requireVoter,
     schema: { body: BallotBody, response: { '200': BallotCast, '4xx': VoterRefusal } },
   }, async (request, reply) => {
-    const { nonce, roundContestId, ballot } = request.body
-    const voter = voterOfPage(request, nonce)
+    const voter = voterOf(request)
+    const { marker, roundContestId, ballot } = request.body
+    // Another card was redeemed in this browser since: nothing is cast, and the cookie stays, for the page it belongs to.
+    if (markerOf(voter) !== marker) throw new Refusal(409, 'other_session')
     const outcome = await db.tx(async (client) => {
       await lockCredential(client, voter.credentialId)
       await stillVoting(client, request, voter)
@@ -210,7 +199,7 @@ export async function voterRoutes(app: FastifyInstance, { db, config, limiter = 
   }, (request, reply) => {
     // Another card's session, redeemed in this browser since, goes on: the one the page names is over already.
     const voter = request.voterSession.get('voter')
-    if (!voter || voter.nonce === request.body.nonce) request.voterSession.delete()
+    if (!voter || markerOf(voter) === request.body.marker) request.voterSession.delete()
     return reply.code(204).send()
   })
 }

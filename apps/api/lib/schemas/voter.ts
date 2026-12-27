@@ -33,9 +33,12 @@ export const VoterContest = StrictObject({
   candidates: Type.Array(VoterCandidate),
 })
 
+/** The session a page speaks for (voterMarker, plugins/voter-session.ts): an HMAC-SHA256 as base64url. */
+const Marker = Type.String({ pattern: '^[A-Za-z0-9_-]{43}$' })
+
 export const VoterElection = StrictObject({
-  /** The session's nonce, which the page sends with every ballot and with the session's end. */
-  nonce: Uuid,
+  /** The session's marker, which the page sends with every ballot and with the session's end. */
+  marker: Marker,
   title: Type.String(),
   /** The round the key votes in: the election, or the teacher's test. */
   round: Literals(['open', 'testing'] as const),
@@ -60,14 +63,14 @@ const No = StrictObject({
 
 export const BallotBody = StrictObject({
   /** The session the ballot was filled in in, as redeeming answered it. */
-  nonce: Uuid,
+  marker: Marker,
   roundContestId: Uuid,
   ballot: Type.Union([Ranking, No]),
 })
 
 /** The session a page ends: its own, never one another tab redeemed since. */
 export const EndBody = StrictObject({
-  nonce: Uuid,
+  marker: Marker,
 })
 
 export const BallotCast = StrictObject({

@@ -29,8 +29,8 @@ export interface VoterContest {
 }
 
 export interface VoterElection {
-  /** The session's nonce: what this page sends is for this session, not for one another tab started since. */
-  nonce: string
+  /** The session's marker: what this page sends is for this session, not for one another tab started since. */
+  marker: string
   title: string
   /** The election, or the teacher's test. */
   round: 'open' | 'testing'
@@ -86,12 +86,12 @@ export function contests(): Promise<VoterElection> {
   return call<VoterElection>('GET', '/api/voter/contests')
 }
 
-export function castBallot(nonce: string, roundContestId: string, ballot: VoterBallot): Promise<BallotCast> {
-  return call<BallotCast>('POST', '/api/voter/ballot', { nonce, roundContestId, ballot })
+export function castBallot(marker: string, roundContestId: string, ballot: VoterBallot): Promise<BallotCast> {
+  return call<BallotCast>('POST', '/api/voter/ballot', { marker, roundContestId, ballot })
 }
 
-export async function endSession(nonce: string): Promise<void> {
-  await call<undefined>('POST', '/api/voter/session/end', { nonce })
+export async function endSession(marker: string): Promise<void> {
+  await call<undefined>('POST', '/api/voter/session/end', { marker })
 }
 
 /** A candidate's picture, by its content, under the app's base path; the API serves it cacheable for good. */

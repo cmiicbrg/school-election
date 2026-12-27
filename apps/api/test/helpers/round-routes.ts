@@ -162,8 +162,8 @@ export async function voteByKey(x: RouteSetup, key: string, roundContestId: stri
   const redeemed = await x.s.app.inject({ method: 'POST', url: '/api/voter/session', headers: { ...headers, cookie: jar.header() }, payload: { key } })
   jar.update(redeemed)
   if (redeemed.statusCode !== 200) return { redeemed, cast: undefined }
-  const { nonce } = redeemed.json<{ nonce: string }>()
-  const cast = await x.s.app.inject({ method: 'POST', url: '/api/voter/ballot', headers: { ...headers, cookie: jar.header() }, payload: { nonce, roundContestId, ballot } })
+  const { marker } = redeemed.json<{ marker: string }>()
+  const cast = await x.s.app.inject({ method: 'POST', url: '/api/voter/ballot', headers: { ...headers, cookie: jar.header() }, payload: { marker, roundContestId, ballot } })
   return { redeemed, cast }
 }
 
