@@ -8,15 +8,24 @@ updates:
       interval: daily
       time: "21:49"
       timezone: UTC
-    # The npm-dev and npm-prod groups below occupy two slots on their own, and
-    # major updates are ungrouped (the groups cover minor/patch only). A limit
-    # of 3 would leave a single slot for every major bump and silently drop
-    # the rest.
-    open-pull-requests-limit: 5
+    # The three groups below occupy three slots on their own, and the major
+    # updates outside the fonts are ungrouped (npm-dev and npm-prod cover
+    # minor/patch only). A limit of 4 would leave a single slot for every
+    # major bump and silently drop the rest.
+    open-pull-requests-limit: 6
     labels:
       - dependencies
       - npm
     groups:
+      # The fonts of the printable sheets, apart from the rest: the notice in
+      # third-party-notices names their versions, so the tests fail on every
+      # update of them until a commit by hand follows it, and within npm-dev
+      # that would hold up every other update. Majors too, because one line
+      # of the notice names both fonts. It stands before npm-dev, since a
+      # dependency goes to the first group it matches.
+      fonts:
+        patterns:
+          - "@fontsource/*"
       npm-dev:
         dependency-type: development
         update-types:
